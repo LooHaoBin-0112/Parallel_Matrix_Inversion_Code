@@ -103,14 +103,14 @@ inline void printMatrixPreview(const Matrix& matrix) {
     const std::ios::fmtflags previousFlags = std::cout.flags();
     const std::streamsize previousPrecision = std::cout.precision();
 
-    std::cout << "Input Matrix:\\n";
+    std::cout << "Input Matrix:\n";
     std::cout << std::fixed << std::setprecision(4);
 
     for (size_t row = 0; row < matrix.rows; row++) {
         for (size_t col = 0; col < matrix.cols; col++) {
             std::cout << std::setw(12) << matrix(row, col);
         }
-        std::cout << '\\n';
+        std::cout << '\n';
     }
 
     std::cout.flags(previousFlags);
