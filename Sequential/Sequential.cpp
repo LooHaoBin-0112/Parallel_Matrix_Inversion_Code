@@ -1,4 +1,3 @@
-
 #include "Matrix.h"
 #include "MatrixUtils.h"
 #include "Benchmark.h"
