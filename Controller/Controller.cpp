@@ -3,6 +3,7 @@
 #include <vector>
 #include <filesystem>
 #include <cstdlib>
+#include <cstdio>
 #include <iomanip>
 #include <sstream>
 #include <limits>
@@ -122,12 +123,13 @@ void displayTestingMatrix(unsigned int seed) {
     cout << "\n" << string(55, '=') << '\n';
     cout << "2x2 MATRIX TESTING\n";
     cout << string(55, '=') << '\n';
-    cout << "Random Seed : " << seed << '\n';
-    cout << "Random Range: -10 to +10 (off-diagonal values)\n";
+    printDetail("Random Seed", to_string(seed));
+    printDetail("Random Range", "-10 to +10 (off-diagonal values)");
     cout << "Generated Matrix A:\n";
     cout << fixed << setprecision(4);
     for (size_t row = 0; row < 2; row++) {
-        cout << setw(12) << values[row][0]
+        cout << string(20, ' ')
+             << setw(12) << values[row][0]
              << setw(12) << values[row][1] << '\n';
     }
     cout.flags(previousFlags);
@@ -140,27 +142,71 @@ void displayTestingMatrix(unsigned int seed) {
 int runProgram(const fs::path& executable, const string& arguments);
 
 
-//Run a single implementation in correctness-testing mode.
-int runTestProgram(const fs::path& executable, const string& arguments, const string& label) {
-    cout << "\nTesting " << label << "...\n";
-    const int result = runProgram(executable, arguments);
-    printDetail(label, result == 0 ? "PASS" : "FAIL");
+//Run a correctness test and normalize its verification output.
+int runCapturedTest(const string& command) {
+    FILE* process = _popen((command + " 2>&1").c_str(), "r");
+    if (process == nullptr) {
+        cerr << "Unable to start the test process.\n";
+        return 1;
+    }
+
+    char buffer[4096];
+    while (fgets(buffer, sizeof(buffer), process) != nullptr) {
+        string line(buffer);
+        while (!line.empty() && (line.back() == '\n' || line.back() == '\r')) {
+            line.pop_back();
+        }
+
+        //Hide the machine-specific GPU model from the test output.
+        if (line.rfind("GPU:", 0) == 0) {
+            continue;
+        }
+
+        //Use one shared label for all four verification results.
+        const size_t verificationPosition = line.find("2x2 Verification");
+        if (verificationPosition != string::npos) {
+            const size_t separator = line.find(':', verificationPosition);
+            if (separator != string::npos) {
+                string status = line.substr(separator + 1);
+                const size_t firstCharacter = status.find_first_not_of(" \t");
+                if (firstCharacter != string::npos) {
+                    status.erase(0, firstCharacter);
+                }
+                printDetail("Verification", status);
+                continue;
+            }
+        }
+
+        cout << line << '\n';
+    }
+
+    const int result = _pclose(process);
+    cout << '\n';
     return result;
+}
+
+
+//Run a single implementation in correctness-testing mode.
+int runTestProgram(const fs::path& executable, const string& arguments) {
+    if (!fs::exists(executable)) {
+        cerr << "Executable not found: " << executable.string() << '\n';
+        return 1;
+    }
+
+    const string command = "\"" + executable.string() + "\" " + arguments;
+    return runCapturedTest(command);
 }
 
 
 //Run MPI correctness testing with two processes; do not run benchmark process counts.
 int runMPITest(const fs::path& executable, const string& arguments) {
     if (!fs::exists(executable)) {
-        cerr << "\nMPI executable not found: " << executable.string() << '\n';
+        cerr << "MPI executable not found: " << executable.string() << '\n';
         return 1;
     }
 
-    cout << "\nTesting MPI with 2 processes...\n";
     const string command = "mpiexec -n 2 \"" + executable.string() + "\" " + arguments;
-    const int result = system(command.c_str());
-    printDetail("MPI", result == 0 ? "PASS" : "FAIL");
-    return result;
+    return runCapturedTest(command);
 }
 
 
@@ -279,10 +325,10 @@ int main() {
             displayTestingMatrix(static_cast<unsigned int>(settings.randomSeed));
 
             bool testPassed = true;
-            if (runTestProgram(outputDirectory / "Sequential.exe", testArguments, "Sequential") != 0) testPassed = false;
-            if (runTestProgram(outputDirectory / "OpenMP.exe", testArguments, "OpenMP") != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "Sequential.exe", testArguments) != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "OpenMP.exe", testArguments) != 0) testPassed = false;
             if (runMPITest(outputDirectory / "MPI.exe", testArguments) != 0) testPassed = false;
-            if (runTestProgram(outputDirectory / "CUDA.exe", testArguments, "CUDA") != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "CUDA.exe", testArguments) != 0) testPassed = false;
 
             cout << "\n" << string(55, '=') << '\n';
             printDetail("2x2 Matrix Testing", testPassed ? "ALL PASS" : "FAILED");
