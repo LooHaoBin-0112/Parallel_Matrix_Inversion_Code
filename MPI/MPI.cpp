@@ -566,7 +566,7 @@ int main(int argc, char* argv[]){
 
                 cout << "Run " << setw(2) << run + 1
                      << " / " << BENCHMARK_RUNS << ": "
-                     << fixed << setprecision(6)
+                     << fixed << setprecision(4)
                      << elapsedTime << " ms\n";
                 cout.flush();
             }
