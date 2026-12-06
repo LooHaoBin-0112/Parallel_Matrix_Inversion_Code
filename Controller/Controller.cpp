@@ -162,12 +162,28 @@ int runCapturedTest(const string& command) {
             continue;
         }
 
+        //Normalize detail labels so values and colons share the same columns.
+        const size_t firstText = line.find_first_not_of(" \t");
+        const string trimmedLine = firstText == string::npos ? "" : line.substr(firstText);
+
+        const size_t seedPosition = trimmedLine.find("Random Seed:");
+        if (seedPosition != string::npos && seedPosition == 0) {
+            const size_t separator = trimmedLine.find(':');
+            string seed = trimmedLine.substr(separator + 1);
+            const size_t firstCharacter = seed.find_first_not_of(" \t");
+            if (firstCharacter != string::npos) {
+                seed.erase(0, firstCharacter);
+            }
+            printDetail("Random Seed", seed);
+            continue;
+        }
+
         //Use one shared label for all four verification results.
-        const size_t verificationPosition = line.find("2x2 Verification");
+        const size_t verificationPosition = trimmedLine.find("2x2 Verification");
         if (verificationPosition != string::npos) {
-            const size_t separator = line.find(':', verificationPosition);
+            const size_t separator = trimmedLine.find(':', verificationPosition);
             if (separator != string::npos) {
-                string status = line.substr(separator + 1);
+                string status = trimmedLine.substr(separator + 1);
                 const size_t firstCharacter = status.find_first_not_of(" \t");
                 if (firstCharacter != string::npos) {
                     status.erase(0, firstCharacter);
