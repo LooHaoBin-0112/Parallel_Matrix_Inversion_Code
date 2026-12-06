@@ -3,6 +3,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Common/Common.vcxproj" Id="516f6e01-772a-451a-a7f5-6007331463c1" />
   <Project Path="CUDA/CUDA.vcxproj" Id="9fa6cbbf-3f71-4172-bd57-3bc7906ed896" />
   <Project Path="MPI/MPI.vcxproj" Id="0738b61a-2dd1-44e5-a8f0-d350831a52c4" />
   <Project Path="OpenMP/OpenMP.vcxproj" Id="a25da183-3152-4b2b-9b6b-1254efd01927" />
