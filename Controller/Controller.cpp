@@ -32,14 +32,13 @@ fs::path getExecutableDirectory(){
 
 //Display one menu option
 void printMenuOption(const string& option){
-    cout << "|   " << left << setw(46) << option << "|\n";
+    cout << "  " << left << option << '\n';
 }
 
 
 //Display one benchmark setting
 void printDetail(const string& label, const string& value){
-    cout << "| " << left << setw(22) << label
-         << " : " << setw(22) << value << "|\n";
+    cout << left << setw(29) << label << ":  " << value << '\n';
 }
 
 
@@ -53,26 +52,18 @@ string formatScientific(double value){
 
 //Display the main menu
 void displayMenu(){
-    cout << "+--------------------------------------------------+\n";
-    cout << "|                                                  |\n";
-    cout << "|           MATRIX INVERSION BENCHMARK             |\n";
-    cout << "|              PARALLEL COMPUTING                  |\n";
-    cout << "|                                                  |\n";
-    cout << "+--------------------------------------------------+\n";
-    cout << "|                                                  |\n";
+    cout << string(55, '=') << '\n';
+    cout << "MATRIX INVERSION BENCHMARK\n";
+    cout << "PARALLEL COMPUTING\n";
+    cout << string(55, '=') << "\n\n";
     printMenuOption("[1]  Run Sequential");
     printMenuOption("[2]  Run OpenMP");
     printMenuOption("[3]  Run MPI");
     printMenuOption("[4]  Run CUDA");
     printMenuOption("[5]  Run All");
-    cout << "|                                                  |\n";
     printMenuOption("[6]  Benchmark Details");
-    cout << "|                                                  |\n";
     printMenuOption("[0]  Exit");
-    cout << "|                                                  |\n";
-    cout << "+--------------------------------------------------+\n";
-    cout << "|   Select an option:                              |\n";
-    cout << "+--------------------------------------------------+\n";
+    cout << "\nSelect an option: ";
 }
 
 
@@ -91,12 +82,12 @@ void displayBenchmarkDetails(){
         output << MATRIX_SIZES[i];
     }
 
-    cout << "\n+--------------------------------------------------+\n";
-    cout << "|                 BENCHMARK DETAILS                |\n";
-    cout << "+--------------------------------------------------+\n";
+    cout << "\n" << string(55, '=') << '\n';
+    cout << "BENCHMARK DETAILS\n";
+    cout << string(55, '=') << '\n';
     printDetail("Matrix Sizes", firstSizes.str());
-    cout << "| " << setw(22) << left << "" << "   "
-         << setw(22) << left << secondSizes.str() << "|\n";
+    cout << setw(29) << left << "" << "   "
+         << secondSizes.str() << '\n';
     printDetail("Random Seed", to_string(RANDOM_SEED));
     printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
     printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
@@ -105,11 +96,11 @@ void displayBenchmarkDetails(){
     printDetail("Residual Threshold", formatScientific(RESIDUAL_THRESHOLD));
     printDetail("Precision", "double");
     printDetail("Algorithm", "Gauss-Jordan");
-    cout << "| " << setw(22) << left << "" << "   "
-         << setw(22) << left << "Elimination with" << "|\n";
-    cout << "| " << setw(22) << left << "" << "   "
-         << setw(22) << left << "Partial Pivoting" << "|\n";
-    cout << "+--------------------------------------------------+\n";
+    cout << setw(29) << left << "" << "   "
+         << "Elimination with\n";
+    cout << setw(29) << left << "" << "   "
+         << "Partial Pivoting\n";
+    cout << string(55, '=') << '\n';
 }
 
 
@@ -122,12 +113,9 @@ int runProgram(const fs::path& executable){
     }
 
     cout << "\nStarting: " << executable.filename().string() << "\n";
-    cout << "----------------------------------------------------\n";
 
     const string command = "\"" + executable.string() + "\"";
     const int result = system(command.c_str());
-
-    cout << "----------------------------------------------------\n";
 
     if (result != 0) {
         cerr << "Program exited with an error code: " << result << "\n";
@@ -154,14 +142,11 @@ int runMPI(const fs::path& executable, const fs::path& solutionDirectory){
 
     for (int processCount : PROCESS_COUNTS) {
         cout << "\nStarting MPI with " << processCount << " processes...\n";
-        cout << "----------------------------------------------------\n";
 
         const string command = "mpiexec -n " + to_string(processCount) +
             " \"" + executable.string() + "\"";
 
         const int result = system(command.c_str());
-
-        cout << "----------------------------------------------------\n";
 
         if (result != 0) {
             cerr << "MPI benchmark failed with " << processCount
@@ -209,7 +194,6 @@ int main(){
 
     while (true) {
         displayMenu();
-        cout << " ";
 
         if (!getline(cin, choice)) {
             break;
