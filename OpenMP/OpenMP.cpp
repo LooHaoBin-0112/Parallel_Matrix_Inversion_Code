@@ -143,6 +143,22 @@ int main(int argc, char* argv[]) {
     //Disable dynamic adjustment for consistent thread counts.
     omp_set_dynamic(0);
 
+    if (settings.testingOnly) {
+        omp_set_num_threads(2);
+        const Matrix original = generateMatrix(2, settings.randomSeed);
+        Matrix inverse(2, 2);
+        const bool inversionSuccess = invertMatrix(original, inverse);
+        VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+
+        if (inversionSuccess) {
+            verification = verifySequentialInverse(original, inverse);
+        }
+
+        const bool passed = inversionSuccess && verification.passed;
+        printAlignedResult("OpenMP 2x2 Verification", passed ? "PASS" : "FAIL");
+        return passed ? 0 : 1;
+    }
+
     //Reset the CSV file and write its header.
     writeCsvHeader(OUTPUT_FILE);
 
