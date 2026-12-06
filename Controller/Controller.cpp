@@ -86,6 +86,11 @@ string trimInput(const string& input) {
 
 //Read and validate custom matrix sizes.
 bool parseMatrixSizes(const string& input, vector<size_t>& sizes, string& errorMessage) {
+    if (input.empty() || input.back() == ',') {
+        errorMessage = "Enter a complete comma-separated list of matrix sizes.";
+        return false;
+    }
+
     stringstream stream(input);
     string token;
     vector<size_t> parsedSizes;
@@ -129,6 +134,7 @@ void promptMatrixSizes(BenchmarkSettings& settings) {
         cout << "\nEnter matrix sizes separated by commas.\n";
         cout << "Allowed range: 2 to 4096. Maximum 20 sizes.\n";
         cout << "Do not enter zero, negative values, decimals, letters or duplicates.\n";
+        cout << "Large sizes may require substantial memory and execution time.\n";
         cout << "Matrix sizes: ";
 
         string input;
