@@ -18,6 +18,7 @@
 struct BenchmarkSettings {
     std::vector<size_t> matrixSizes = { 64, 128, 256, 512, 1024, 2048 };
     uint32_t randomSeed = 2026;
+    bool testingOnly = false;
 };
 
 constexpr size_t MIN_CUSTOM_MATRIX_SIZE = 2;
@@ -47,6 +48,7 @@ inline bool parseBenchmarkArguments(
     BenchmarkSettings& settings,
     std::string& errorMessage
 ) {
+    settings.testingOnly = false;
     if (argc == 1) return true;
 
     if (argc < 3) {
@@ -65,8 +67,17 @@ inline bool parseBenchmarkArguments(
 
     if (!parseUnsignedInteger(argv[2], countValue) ||
         countValue == 0 ||
-        countValue > MAX_CUSTOM_MATRIX_COUNT ||
-        argc != static_cast<int>(countValue) + 3) {
+        countValue > MAX_CUSTOM_MATRIX_COUNT) {
+        errorMessage = "The matrix count or number of matrix sizes is invalid.";
+        return false;
+    }
+
+    const int expectedArguments = static_cast<int>(countValue) + 3;
+    if (argc == expectedArguments + 1 &&
+        std::string(argv[argc - 1]) == "--test-only") {
+        settings.testingOnly = true;
+    }
+    else if (argc != expectedArguments) {
         errorMessage = "The matrix count or number of matrix sizes is invalid.";
         return false;
     }
@@ -93,6 +104,10 @@ inline bool parseBenchmarkArguments(
 
     settings.randomSeed = static_cast<uint32_t>(seedValue);
     settings.matrixSizes = std::move(parsedSizes);
+    if (settings.testingOnly && settings.matrixSizes.size() != 1) {
+        errorMessage = "Testing mode accepts exactly one matrix size.";
+        return false;
+    }
     return true;
 }
 
