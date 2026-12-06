@@ -22,7 +22,11 @@ struct Matrix {
             throw std::length_error("Matrix dimensions are too large.");
         }
 
-        data.assign(rowCount * colCount, 0.0);
+        const size_t elementCount = rowCount * colCount;
+        if (elementCount > data.max_size()) {
+            throw std::length_error("Matrix exceeds the maximum supported storage size.");
+        }
+        data.assign(elementCount, 0.0);
     }
 
     //Access matrix elements using row-major indexing.
