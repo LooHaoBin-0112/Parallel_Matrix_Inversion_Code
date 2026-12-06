@@ -84,11 +84,17 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
 //Build the same command-line settings for every implementation.
 string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOnly = false) {
     ostringstream arguments;
-    arguments << settings.randomSeed << " " << settings.matrixSizes.size();
+    arguments << settings.randomSeed << " ";
+
+    if (testingOnly) {
+        arguments << "1 2 --test-only";
+        return arguments.str();
+    }
+
+    arguments << settings.matrixSizes.size();
     for (size_t matrixSize : settings.matrixSizes) {
         arguments << " " << matrixSize;
     }
-    if (testingOnly) arguments << " --test-only";
     return arguments.str();
 }
 
