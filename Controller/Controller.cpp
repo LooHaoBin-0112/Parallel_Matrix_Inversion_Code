@@ -8,6 +8,9 @@
 #include <limits>
 #include <algorithm>
 #include <cctype>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 
 using namespace std;
@@ -168,7 +171,7 @@ void promptRandomSeed(BenchmarkSettings& settings) {
 
         unsigned long long value = 0;
         if (parseUnsignedInput(input, value) &&
-            value <= numeric_limits<unsigned int>::max()) {
+            value <= (numeric_limits<unsigned int>::max)()) {
             settings.randomSeed = value;
             cout << "Random seed updated successfully.\n";
             return;
