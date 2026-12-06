@@ -58,7 +58,7 @@ inline bool parseBenchmarkArguments(
     unsigned long long countValue = 0;
 
     if (!parseUnsignedInteger(argv[1], seedValue) ||
-        seedValue > std::numeric_limits<uint32_t>::max()) {
+        seedValue > (std::numeric_limits<uint32_t>::max)()) {
         errorMessage = "Seed must be an integer from 0 to 4294967295.";
         return false;
     }
