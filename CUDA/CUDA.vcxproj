@@ -132,7 +132,7 @@
     <CudaCompile>
       <CodeGeneration>compute_89,sm_89</CodeGeneration>
       <GPUDebugInfo>false</GPUDebugInfo>
-      <Include>C:\Users\Loo\source\repos\Parallel_Matrix_Inversion_Code\Common;$(CUDA_PATH)\include;%(Include)</Include>
+      <Include>$(SolutionDir)Common;$(CUDA_PATH)\include;%(Include)</Include>
     </CudaCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -155,11 +155,11 @@
     </Manifest>
     <CudaCompile>
       <CodeGeneration>compute_89,sm_89</CodeGeneration>
-      <Include>C:\Users\Loo\source\repos\Parallel_Matrix_Inversion_Code\Common;$(CUDA_PATH)\include;%(Include)</Include>
+      <Include>$(SolutionDir)Common;$(CUDA_PATH)\include;%(Include)</Include>
     </CudaCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CudaCompile Include="CUDA.cu">
+    <CudaCompile Include="Cuda.cu">
       <FileType>Document</FileType>
     </CudaCompile>
   </ItemGroup>
