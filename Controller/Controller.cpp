@@ -81,32 +81,6 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
 }
 
 
-//Display the active benchmark settings.
-void displayBenchmarkSettings(const BenchmarkSettings& settings) {
-    ostringstream sizes;
-    for (size_t index = 0; index < settings.matrixSizes.size(); index++) {
-        if (index > 0) sizes << ", ";
-        sizes << settings.matrixSizes[index];
-    }
-
-    cout << "\n" << string(55, '=') << '\n';
-    cout << "BENCHMARK SETTINGS\n";
-    cout << string(55, '=') << '\n';
-    printDetail("Matrix Sizes", sizes.str());
-    printDetail("Random Seed", to_string(settings.randomSeed));
-    printDetail("Off-diagonal Range", "-10.0 to 10.0");
-    printDetail("Diagonal Values", "Row Sum of Absolute Values + 1");
-    printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
-    printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
-    printDetail("Pivot Threshold", formatScientific(PIVOT_THRESHOLD));
-    printDetail("Maximum Error", formatScientific(MAX_ERROR_THRESHOLD));
-    printDetail("Residual Threshold", formatScientific(RESIDUAL_THRESHOLD));
-    printDetail("Precision", "double");
-    printDetail("Algorithm", "Gauss-Jordan with Partial Pivoting");
-    cout << string(55, '=') << '\n';
-}
-
-
 //Build the same command-line settings for every implementation.
 string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOnly = false) {
     ostringstream arguments;
@@ -156,11 +130,15 @@ void displayTestingMatrix(unsigned int seed) {
 }
 
 
+//Run a benchmark executable.
+int runProgram(const fs::path& executable, const string& arguments);
+
+
 //Run a single implementation in correctness-testing mode.
 int runTestProgram(const fs::path& executable, const string& arguments, const string& label) {
     cout << "\nTesting " << label << "...\n";
     const int result = runProgram(executable, arguments);
-    printAlignedResult(label, result == 0 ? "PASS" : "FAIL");
+    printDetail(label, result == 0 ? "PASS" : "FAIL");
     return result;
 }
 
@@ -175,7 +153,7 @@ int runMPITest(const fs::path& executable, const string& arguments) {
     cout << "\nTesting MPI with 2 processes...\n";
     const string command = "mpiexec -n 2 \"" + executable.string() + "\" " + arguments;
     const int result = system(command.c_str());
-    printAlignedResult("MPI", result == 0 ? "PASS" : "FAIL");
+    printDetail("MPI", result == 0 ? "PASS" : "FAIL");
     return result;
 }
 
@@ -301,7 +279,7 @@ int main() {
             if (runTestProgram(outputDirectory / "CUDA.exe", testArguments, "CUDA") != 0) testPassed = false;
 
             cout << "\n" << string(55, '=') << '\n';
-            printAlignedResult("2x2 Matrix Testing", testPassed ? "ALL PASS" : "FAILED");
+            printDetail("2x2 Matrix Testing", testPassed ? "ALL PASS" : "FAILED");
             cout << string(55, '=') << '\n';
         }
         else if (choice == "7") {
