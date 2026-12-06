@@ -192,7 +192,8 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
     cout << string(55, '=') << '\n';
     printDetail("Matrix Sizes", sizes.str());
     printDetail("Random Seed", to_string(settings.randomSeed));
-    printDetail("Random Range", "-10.0 to 10.0");
+    printDetail("Off-diagonal Range", "-10.0 to 10.0");
+    printDetail("Diagonal Values", "Row Sum of Absolute Values + 1");
     printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
     printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
     printDetail("Pivot Threshold", formatScientific(PIVOT_THRESHOLD));
