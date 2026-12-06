@@ -96,25 +96,21 @@ inline bool parseBenchmarkArguments(
     return true;
 }
 
-//Display no more than the first five rows and columns of the input matrix.
+//Display the complete input matrix only when its size is at most 5 x 5.
 inline void printMatrixPreview(const Matrix& matrix) {
+    if (matrix.rows > 5 || matrix.cols > 5) return;
+
     const std::ios::fmtflags previousFlags = std::cout.flags();
     const std::streamsize previousPrecision = std::cout.precision();
-    const size_t previewRows = std::min<size_t>(matrix.rows, 5);
-    const size_t previewColumns = std::min<size_t>(matrix.cols, 5);
 
-    std::cout << "Input Matrix Preview (maximum 5 x 5):\n";
+    std::cout << "Input Matrix:\\n";
     std::cout << std::fixed << std::setprecision(4);
 
-    for (size_t row = 0; row < previewRows; row++) {
-        for (size_t col = 0; col < previewColumns; col++) {
+    for (size_t row = 0; row < matrix.rows; row++) {
+        for (size_t col = 0; col < matrix.cols; col++) {
             std::cout << std::setw(12) << matrix(row, col);
         }
-        std::cout << '\n';
-    }
-
-    if (matrix.rows > previewRows || matrix.cols > previewColumns) {
-        std::cout << "Preview limited to the first 5 rows and columns.\n";
+        std::cout << '\\n';
     }
 
     std::cout.flags(previousFlags);
