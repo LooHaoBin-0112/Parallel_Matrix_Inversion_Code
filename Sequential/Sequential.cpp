@@ -135,16 +135,28 @@ int main(int argc, char* argv[]) {
     if (settings.testingOnly) {
         const Matrix original = generateMatrix(2, settings.randomSeed);
         Matrix inverse(2, 2);
-        const bool inversionSuccess = invertMatrix(original, inverse);
+        bool allRunsSuccessful = true;
+        auto inversionTask = [&]() {
+            if (!invertMatrix(original, inverse)) allRunsSuccessful = false;
+        };
+        const BenchmarkResult benchmark = runBenchmark(inversionTask);
         VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+        if (allRunsSuccessful) verification = verifySequentialInverse(original, inverse);
+        const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
 
-        if (inversionSuccess) {
-            verification = verifySequentialInverse(original, inverse);
-        }
+        ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
+        meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
+        standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation << " ms";
+        maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
+        relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
 
-        const bool passed = inversionSuccess && verification.passed;
-        printAlignedResult("Sequential 2x2 Verification", passed ? "PASS" : "FAIL");
-        return passed ? 0 : 1;
+        printAlignedResult("Matrix Size", "2 x 2");
+        printAlignedResult("Mean Execution Time", meanTime.str());
+        printAlignedResult("Standard Deviation", standardDeviation.str());
+        printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+        printAlignedResult("Relative Residual", relativeResidual.str());
+        printAlignedResult("Verification", status);
+        return status == "PASS" ? 0 : 1;
     }
 
     filesystem::create_directories("Results");

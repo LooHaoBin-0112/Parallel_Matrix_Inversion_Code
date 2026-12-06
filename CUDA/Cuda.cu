@@ -671,16 +671,45 @@ int main(int argc, char* argv[]) {
 
         if (settings.testingOnly) {
             const Matrix original = generateMatrix(2, settings.randomSeed);
-            const CudaInversionResult testResult = invertMatrixCUDA(original);
-            VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+            vector<double> kernelTimes, endToEndTimes;
+            kernelTimes.reserve(BENCHMARK_RUNS);
+            endToEndTimes.reserve(BENCHMARK_RUNS);
+            CudaInversionResult warmupResult = invertMatrixCUDA(original);
+            bool allRunsSuccessful = warmupResult.success;
+            Matrix finalInverse(2, 2);
 
-            if (testResult.success) {
-                verification = verifySequentialInverse(original, testResult.inverse);
+            if (allRunsSuccessful) {
+                for (int run = 0; run < BENCHMARK_RUNS; run++) {
+                    CudaInversionResult runResult = invertMatrixCUDA(original);
+                    if (!runResult.success) { allRunsSuccessful = false; break; }
+                    kernelTimes.push_back(runResult.kernelTime);
+                    endToEndTimes.push_back(runResult.endToEndTime);
+                    finalInverse = runResult.inverse;
+                }
             }
 
-            const bool passed = testResult.success && verification.passed;
-            printAlignedResult("CUDA 2x2 Verification", passed ? "PASS" : "FAIL");
-            return passed ? 0 : 1;
+            VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+            if (allRunsSuccessful) verification = verifySequentialInverse(original, finalInverse);
+            const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
+            const BenchmarkResult kernelStatistics = calculateStatistics(kernelTimes);
+            const BenchmarkResult endToEndStatistics = calculateStatistics(endToEndTimes);
+
+            ostringstream meanKernelTime, meanEndToEndTime, endToEndDeviation, maxResidual, relativeResidual;
+            meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean << " ms";
+            meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean << " ms";
+            endToEndDeviation << fixed << setprecision(4) << endToEndStatistics.standardDeviation << " ms";
+            maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
+            relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
+
+            printAlignedResult("Matrix Size", "2 x 2");
+            printAlignedResult("Threads Per Block", to_string(THREADS_PER_BLOCK));
+            printAlignedResult("Mean Device Execution Pipeline", meanKernelTime.str());
+            printAlignedResult("Mean End-to-End Time", meanEndToEndTime.str());
+            printAlignedResult("End-to-End Standard Deviation", endToEndDeviation.str());
+            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+            printAlignedResult("Relative Residual", relativeResidual.str());
+            printAlignedResult("Verification", status);
+            return status == "PASS" ? 0 : 1;
         }
 
         cout << "Random Seed: " << settings.randomSeed << "\n";

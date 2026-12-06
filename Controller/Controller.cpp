@@ -89,7 +89,7 @@ string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOn
 
     if (testingOnly) {
         //Run the normal benchmark flow for one 2x2 matrix.
-        arguments << "1 2";
+        arguments << "1 2 --test-only";
         return arguments.str();
     }
 
@@ -129,7 +129,7 @@ void displayTestingMatrix(unsigned int seed) {
     printDetail("Generated Matrix A", "");
     cout << fixed << setprecision(4);
     for (size_t row = 0; row < 2; row++) {
-        cout << string(31, ' ')
+        cout << string(32, ' ')
              << setw(12) << values[row][0]
              << setw(12) << values[row][1] << '\n';
     }

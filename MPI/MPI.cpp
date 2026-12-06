@@ -464,44 +464,51 @@ int main(int argc, char* argv[]){
 
     if (settings.testingOnly) {
         const int testMatrixSize = 2;
-        vector<int> testRowCounts;
-        vector<int> testRowDisplacements;
-        calculateRowDistribution(
-            testMatrixSize,
-            processCount,
-            testRowCounts,
-            testRowDisplacements
-        );
-
-        Matrix original(0, 0);
-        Matrix inverse(0, 0);
+        vector<int> testRowCounts, testRowDisplacements;
+        calculateRowDistribution(testMatrixSize, processCount, testRowCounts, testRowDisplacements);
+        Matrix original(0, 0), inverse(0, 0);
         if (rank == 0) {
             original = generateMatrix(2, settings.randomSeed);
             inverse = Matrix(2, 2);
         }
 
-        double testElapsedTime = 0.0;
-        const bool inversionSuccess = runMPIIteration(
-            original,
-            inverse,
-            testMatrixSize,
-            rank,
-            processCount,
-            testRowCounts,
-            testRowDisplacements,
-            testElapsedTime
-        );
+        double warmupTime = 0.0;
+        bool allRunsSuccessful = runMPIIteration(original, inverse, testMatrixSize,
+            rank, processCount, testRowCounts, testRowDisplacements, warmupTime);
+        vector<double> runTimes;
+        if (rank == 0) runTimes.reserve(BENCHMARK_RUNS);
+
+        if (allRunsSuccessful) {
+            for (int run = 0; run < BENCHMARK_RUNS; run++) {
+                double elapsedTime = 0.0;
+                const bool successful = runMPIIteration(original, inverse, testMatrixSize,
+                    rank, processCount, testRowCounts, testRowDisplacements, elapsedTime);
+                if (!successful) allRunsSuccessful = false;
+                if (rank == 0) runTimes.push_back(elapsedTime);
+            }
+        }
 
         int testPassed = 0;
         if (rank == 0) {
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
-            if (inversionSuccess) {
-                verification = verifySequentialInverse(original, inverse);
-            }
-            testPassed = inversionSuccess && verification.passed ? 1 : 0;
-            printLine(string("MPI 2x2 Verification: ") + (testPassed ? "PASS" : "FAIL"));
-        }
+            if (allRunsSuccessful) verification = verifySequentialInverse(original, inverse);
+            const BenchmarkResult benchmark = calculateStatistics(runTimes);
+            const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
+            ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
+            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
+            standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation << " ms";
+            maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
+            relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
 
+            printAlignedResult("Matrix Size", "2 x 2");
+            printAlignedResult("Processes", to_string(processCount));
+            printAlignedResult("Mean Execution Time", meanTime.str());
+            printAlignedResult("Standard Deviation", standardDeviation.str());
+            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+            printAlignedResult("Relative Residual", relativeResidual.str());
+            printAlignedResult("Verification", status);
+            testPassed = status == "PASS" ? 1 : 0;
+        }
         MPI_Bcast(&testPassed, 1, MPI_INT, 0, MPI_COMM_WORLD);
         MPI_Finalize();
         return testPassed ? 0 : 1;
