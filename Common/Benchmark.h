@@ -119,7 +119,7 @@ inline void writeCsvHeader(const std::string& fileName) {
         << "Record Type,Run Number,"
         << "Execution Time (ms),Kernel Time (ms),End-to-End Time (ms),"
         << "Mean (ms),Standard Deviation (ms),"
-        << "Verification Status,Maximum Absolute Residual,Relative Residual\n";
+        << "Verification Status,Maximum Absolute Residual,Relative Residual,Maximum Reference Error\n";
 }
 
 
@@ -134,7 +134,8 @@ inline void appendCsvRun(
     double executionTime,
     const std::string& verificationStatus,
     double maxAbsoluteError,
-    double relativeResidual
+    double relativeResidual,
+    double maxReferenceError = 0.0
 ) {
     std::ofstream outputFile(fileName, std::ios::app);
 
