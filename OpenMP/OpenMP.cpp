@@ -214,9 +214,9 @@ int main(int argc, char* argv[]) {
 
         const vector<string> tableHeaders = {
             "Threads", "Mean Time (ms)", "Std Dev (ms)",
-            "Max Abs Res", "Rel Res", "Status"
+            "Max Abs Res", "Rel Res", "Max Ref Error", "Status"
         };
-        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 15, 8 };
         printBenchmarkTableHeader(tableHeaders, columnWidths);
 
         for (int threadCount : THREAD_COUNTS) {
@@ -234,15 +234,16 @@ int main(int argc, char* argv[]) {
             }
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
 
-            ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
+            ostringstream meanTime, standardDeviation, maxResidual, relativeResidual, maxReferenceResidual;
             meanTime << fixed << setprecision(4) << benchmark.mean;
             standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation;
             maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
             relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
+            maxReferenceResidual << scientific << setprecision(2) << verification.maxReferenceError;
 
             printBenchmarkTableRow({
                 to_string(threadCount), meanTime.str(), standardDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), status
+                maxResidual.str(), relativeResidual.str(), maxReferenceResidual.str(), status
             }, columnWidths);
             if (status != "PASS") overallSuccess = false;
         }
