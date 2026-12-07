@@ -428,11 +428,9 @@ int main(int argc, char* argv[]){
     MPI_Comm_size(MPI_COMM_WORLD, &processCount);
 
     if (rank == 0) {
-        printLine("========================================");
-        printLine(" MPI Matrix Inversion");
-        printLine(" Gauss-Jordan Elimination");
-        printLine(" Partial Pivoting | Double Precision");
-        printLine("========================================");
+        printLine(string(55, '='));
+        printLine("MPI Matrix Inversion");
+        printLine(string(55, '='));
 
         cout << "MPI Processes: " << processCount << "\n\n";
         cout.flush();
@@ -483,9 +481,9 @@ int main(int argc, char* argv[]){
         const int matrixSize = static_cast<int>(matrixSizeValue);
 
         if (rank == 0) {
-            cout << "\n========================================\n";
-            cout << "Matrix Size: " << matrixSize << " x " << matrixSize << "\n";
-            cout << "Processes: " << processCount << "\n";
+            cout << '\n';
+            printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
+            printAlignedResult("Processes", to_string(processCount));
             cout << "Starting benchmark...\n";
             cout.flush();
         }
@@ -623,15 +621,26 @@ int main(int argc, char* argv[]){
                 verification.relativeResidual
             );
 
-            cout << "\n---------- Benchmark Summary ----------\n";
-            cout << "Matrix Size: " << matrixSize << " x " << matrixSize << "\n";
-            cout << "Mean Execution Time: " << fixed << setprecision(6)
-                 << benchmark.mean << " ms\n";
-            cout << "Standard Deviation: " << benchmark.standardDeviation << " ms\n";
-            cout << "Maximum Absolute Residual: " << verification.maxAbsoluteError << "\n";
-            cout << "Relative Residual: " << verification.relativeResidual << "\n";
-            cout << "Verification: " << status << "\n";
-            cout << "---------------------------------------\n";
+            cout << "\n";
+            ostringstream meanTime;
+            ostringstream standardDeviation;
+            ostringstream maxResidual;
+            ostringstream relativeResidual;
+
+            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
+            standardDeviation << fixed << setprecision(4)
+                              << benchmark.standardDeviation << " ms";
+            maxResidual << fixed << setprecision(4)
+                        << verification.maxAbsoluteError;
+            relativeResidual << fixed << setprecision(4)
+                             << verification.relativeResidual;
+
+            printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
+            printAlignedResult("Mean Execution Time", meanTime.str());
+            printAlignedResult("Standard Deviation", standardDeviation.str());
+            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+            printAlignedResult("Relative Residual", relativeResidual.str());
+            printAlignedResult("Verification", status);
             cout.flush();
 
             completedMatrixCount++;
@@ -646,18 +655,17 @@ int main(int argc, char* argv[]){
     }
 
     if (rank == 0) {
-        cout << "\n\n========================================\n";
-        cout << "       MPI BENCHMARK COMPLETED\n";
-        cout << "========================================\n";
-        cout << "Completed Matrix Sizes: " << completedMatrixCount
-             << " / " << MATRIX_SIZES.size() << "\n";
-        cout << "Processes: " << processCount << "\n";
-        cout << "Formal Benchmark Runs: "
-             << MATRIX_SIZES.size() * BENCHMARK_RUNS << "\n";
-        cout << "Overall Verification: "
-             << (overallSuccess ? "PASS" : "FAIL") << "\n";
-        cout << "Results saved to: " << OUTPUT_FILE << "\n";
-        cout << "========================================\n";
+        cout << "\n\n" << string(55, '=') << '\n';
+        cout << "MPI BENCHMARK COMPLETED\n";
+        cout << string(55, '=') << '\n';
+        printAlignedResult("Completed Matrix Sizes", to_string(completedMatrixCount)
+            + " / " + to_string(MATRIX_SIZES.size()));
+        printAlignedResult("Processes", to_string(processCount));
+        printAlignedResult("Formal Benchmark Runs",
+            to_string(MATRIX_SIZES.size() * BENCHMARK_RUNS));
+        printAlignedResult("Overall Verification",
+            overallSuccess ? "PASS" : "FAIL");
+        printAlignedResult("Results saved to", OUTPUT_FILE);
         cout.flush();
     }
 
