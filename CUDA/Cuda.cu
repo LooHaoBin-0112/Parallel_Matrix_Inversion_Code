@@ -740,18 +740,19 @@ int main(int argc, char* argv[]) {
             endToEndDeviation << fixed << setprecision(4) << endToEndStatistics.standardDeviation;
             maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
             relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
+            maxReferenceResidual << scientific << setprecision(2) << verification.maxReferenceError;
 
             printBenchmarkSectionTitle(2);
             const vector<string> tableHeaders = {
                 "Threads/Block", "Mean Pipeline (ms)", "Mean End-to-End (ms)",
-                "Std Dev (ms)", "Max Abs Res", "Rel Res", "Status"
+                "Std Dev (ms)", "Max Abs Res", "Rel Res", "Max Ref Error", "Status"
             };
-            const vector<size_t> columnWidths = { 14, 19, 21, 14, 13, 10, 8 };
+            const vector<size_t> columnWidths = { 14, 19, 21, 14, 13, 10, 15, 8 };
             printBenchmarkTableHeader(tableHeaders, columnWidths);
             printBenchmarkTableRow({
                 to_string(THREADS_PER_BLOCK), meanKernelTime.str(),
                 meanEndToEndTime.str(), endToEndDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), status
+                maxResidual.str(), relativeResidual.str(), maxReferenceResidual.str(), status
             }, columnWidths);
             printBenchmarkSectionEnd();
             return status == "PASS" ? 0 : 1;
@@ -839,8 +840,8 @@ inversionSuccess = false;
 
             //Correctness Verification
             //Uses the shared numerical validation criteria.
-VerificationResult verification =
-                verifyInverse(original, finalInverse, reference);
+VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+            if (referenceSuccess) verification = verifyInverse(original, finalInverse, reference);
 
             string verificationStatus =
                 verification.passed ? "PASS" : "FAIL";
@@ -889,7 +890,8 @@ ostringstream maxResidual;
                 endToEndStatistics.standardDeviation,
                 verificationStatus,
                 verification.maxAbsoluteError,
-                verification.relativeResidual
+                verification.relativeResidual,
+                verification.maxReferenceError
             );
 
             //Display all timing runs and summary metrics in one table.
