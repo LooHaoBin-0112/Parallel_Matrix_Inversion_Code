@@ -132,6 +132,21 @@ int main(int argc, char* argv[]) {
     cout << "Random Seed: " << settings.randomSeed << "\n";
     cout << string(55, '=') << "\n\n";
 
+    if (settings.testingOnly) {
+        const Matrix original = generateMatrix(2, settings.randomSeed);
+        Matrix inverse(2, 2);
+        const bool inversionSuccess = invertMatrix(original, inverse);
+        VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+
+        if (inversionSuccess) {
+            verification = verifySequentialInverse(original, inverse);
+        }
+
+        const bool passed = inversionSuccess && verification.passed;
+        printAlignedResult("Sequential 2x2 Verification", passed ? "PASS" : "FAIL");
+        return passed ? 0 : 1;
+    }
+
     filesystem::create_directories("Results");
 
     //Reset the CSV file and write its header.
