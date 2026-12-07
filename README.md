@@ -170,3 +170,16 @@ The OpenMP inversion reuses one persistent parallel region across pivot stages.
 Pivot selection, row swapping and normalization are coordinated by one thread;
 target-row elimination uses schedule(runtime). Implicit barriers preserve the
 dependency between consecutive pivot stages.
+
+
+### OpenMP Compiler Runtime Requirement
+
+The OpenMP project uses the MSVC `/openmp:llvm` option for the runtime schedule
+API used by the static, dynamic, guided and auto comparison. The default MSVC
+`/openmp` mode targets OpenMP 2.0 and does not provide the same newer runtime
+schedule support. Ensure the Visual Studio C++ Clang/LLVM tools and the required
+LLVM OpenMP runtime are installed on the machine used to build and run the
+OpenMP executable. Microsoft documents `/openmp:llvm` as experimental and
+notes that its required libomp DLLs are not redistributable; therefore, this
+configuration is intended for the local assignment environment, not as a
+standalone redistributable binary.
