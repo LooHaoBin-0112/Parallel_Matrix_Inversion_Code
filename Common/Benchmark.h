@@ -286,26 +286,9 @@ inline void printBenchmarkRunTable(
         std::cout << '\n';
     }
 
-    //Print summary label/value pairs horizontally with calculated widths.
-    if (!summary.empty()) {
-        size_t summaryLabelWidth = 0;
-        size_t summaryValueWidth = 0;
-
-        for (const auto& item : summary) {
-            summaryLabelWidth = std::max(summaryLabelWidth, item.first.size());
-            summaryValueWidth = std::max(summaryValueWidth, item.second.size());
-        }
-
-        for (size_t i = 0; i < summary.size(); i++) {
-            if (i > 0) std::cout << " | ";
-            std::cout << std::left
-                      << std::setw(static_cast<int>(summaryLabelWidth))
-                      << summary[i].first
-                      << " | " << std::right
-                      << std::setw(static_cast<int>(summaryValueWidth))
-                      << summary[i].second;
-        }
-        std::cout << '\n';
+    //Print each summary metric on its own aligned line.
+    for (const auto& item : summary) {
+        printAlignedResult(item.first, item.second);
     }
 }
 

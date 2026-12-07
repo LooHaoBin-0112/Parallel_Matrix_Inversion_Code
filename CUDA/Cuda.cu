@@ -656,18 +656,20 @@ int main(int argc, char* argv[]) {
             "Unable to select CUDA device"
         );
 
-        cout << "GPU: " << deviceProperties.name << "\n";
-
-        cout << "Compute Capability: "
-            << deviceProperties.major << "."
-            << deviceProperties.minor << "\n";
-
-        cout << "Multiprocessors: "
-            << deviceProperties.multiProcessorCount << "\n";
-
-        cout << "Global Memory: "
-            << deviceProperties.totalGlobalMem / (1024 * 1024)
-            << " MB\n";
+        printAlignedResult("GPU", deviceProperties.name);
+        printAlignedResult(
+            "Compute Capability",
+            to_string(deviceProperties.major) + "." +
+            to_string(deviceProperties.minor)
+        );
+        printAlignedResult(
+            "Multiprocessors",
+            to_string(deviceProperties.multiProcessorCount)
+        );
+        printAlignedResult(
+            "Global Memory",
+            to_string(deviceProperties.totalGlobalMem / (1024 * 1024)) + " MB"
+        );
 
         if (settings.testingOnly) {
             const Matrix original = generateMatrix(2, settings.randomSeed);
@@ -717,15 +719,16 @@ int main(int argc, char* argv[]) {
             return status == "PASS" ? 0 : 1;
         }
 
-        cout << "Random Seed: " << settings.randomSeed << "\n";
-        cout << "Matrix Sizes: ";
+        printAlignedResult("Random Seed", to_string(settings.randomSeed));
 
-        for (size_t size : settings.matrixSizes) {
-            cout << size << " ";
+        ostringstream matrixSizesText;
+        for (size_t i = 0; i < settings.matrixSizes.size(); i++) {
+            if (i > 0) matrixSizesText << " ";
+            matrixSizesText << settings.matrixSizes[i];
         }
-
-        cout << "\nWarm-up Runs: " << WARM_UP_RUNS << "\n";
-        cout << "Benchmark Runs: " << BENCHMARK_RUNS << "\n";
+        printAlignedResult("Matrix Sizes", matrixSizesText.str());
+        printAlignedResult("Warm-up Runs", to_string(WARM_UP_RUNS));
+        printAlignedResult("Benchmark Runs", to_string(BENCHMARK_RUNS));
 
         //Initialize CUDA benchmark output.
         initializeCSV();
