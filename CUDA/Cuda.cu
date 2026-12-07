@@ -900,6 +900,7 @@ ostringstream maxResidual;
             ostringstream endToEndDeviation;
             ostringstream maxResidualFormatted;
             ostringstream relativeResidualFormatted;
+            ostringstream maxReferenceResidualFormatted;
 
             meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean;
             meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean;
@@ -909,6 +910,8 @@ ostringstream maxResidual;
                                  << verification.maxAbsoluteError;
             relativeResidualFormatted << scientific << setprecision(2)
                                       << verification.relativeResidual;
+            maxReferenceResidualFormatted << scientific << setprecision(2)
+                                          << verification.maxReferenceError;
 
             printBenchmarkRunTable(
                 {
