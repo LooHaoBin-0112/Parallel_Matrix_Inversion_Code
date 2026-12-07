@@ -336,6 +336,52 @@ bool isValidPivot(double pivotValue) {
 }
 
 
+//Sequential Reference Inversion
+//Uses the same Gauss-Jordan elimination with partial pivoting and double precision.
+bool invertMatrixReference(const Matrix& original, Matrix& inverse) {
+    if (original.rows == 0 || original.rows != original.cols ||
+        !isFiniteMatrix(original)) return false;
+
+    const size_t n = original.rows;
+    if (n > std::numeric_limits<size_t>::max() / 2) return false;
+    const size_t width = 2 * n;
+    Matrix augmented = createAugmentedMatrix(original);
+
+    for (size_t pivotCol = 0; pivotCol < n; ++pivotCol) {
+        size_t pivotRow = pivotCol;
+        double maxPivot = std::abs(augmented(pivotCol, pivotCol));
+        for (size_t row = pivotCol + 1; row < n; ++row) {
+            const double value = std::abs(augmented(row, pivotCol));
+            if (value > maxPivot) {
+                maxPivot = value;
+                pivotRow = row;
+            }
+        }
+        if (!isValidPivot(maxPivot)) return false;
+
+        if (pivotRow != pivotCol) {
+            for (size_t col = 0; col < width; ++col)
+                std::swap(augmented(pivotCol, col), augmented(pivotRow, col));
+        }
+
+        const double pivotValue = augmented(pivotCol, pivotCol);
+        for (size_t col = 0; col < width; ++col)
+            augmented(pivotCol, col) /= pivotValue;
+        augmented(pivotCol, pivotCol) = 1.0;
+
+        for (size_t row = 0; row < n; ++row) {
+            if (row == pivotCol) continue;
+            const double factor = augmented(row, pivotCol);
+            if (factor == 0.0) continue;
+            for (size_t col = 0; col < width; ++col)
+                augmented(row, col) -= factor * augmented(pivotCol, col);
+            augmented(row, pivotCol) = 0.0;
+        }
+    }
+    return extractInverseMatrix(augmented, inverse);
+}
+
+
 //Sequential Matrix Verification
 //Validates the inverse using residual-based criteria.
 VerificationResult verifySequentialInverse(
