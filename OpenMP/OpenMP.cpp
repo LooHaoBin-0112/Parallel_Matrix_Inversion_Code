@@ -125,11 +125,9 @@ bool invertMatrix(
 
 //Main
 int main() {
-    cout << "========================================\n";
-    cout << " OpenMP Matrix Inversion\n";
-    cout << " Gauss-Jordan Elimination\n";
-    cout << " Partial Pivoting | Double Precision\n";
-    cout << "========================================\n\n";
+    cout << string(55, '=') << '\n';
+    cout << "OpenMP Matrix Inversion\n";
+    cout << string(55, '=') << "\n\n";
 
     filesystem::create_directories("Results");
 
@@ -141,8 +139,8 @@ int main() {
 
     //Matrix Size Benchmark Loop
     for (size_t matrixSize : MATRIX_SIZES) {
-        cout << "\nMatrix Size: "
-            << matrixSize << " x " << matrixSize << "\n";
+        cout << '\n';
+        printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
 
         //Generate the same deterministic input matrix.
         const Matrix original = generateMatrix(
@@ -152,7 +150,7 @@ int main() {
 
         //Thread Count Benchmark Loop
         for (int threadCount : THREAD_COUNTS) {
-            cout << "\nThreads: " << threadCount << "\n";
+            printAlignedResult("Threads", to_string(threadCount));
 
             omp_set_num_threads(threadCount);
 
@@ -212,24 +210,24 @@ int main() {
             );
 
             //Display Benchmark Results
-            cout << fixed << setprecision(6);
+            ostringstream meanTime;
+            ostringstream standardDeviation;
+            ostringstream maxResidual;
+            ostringstream relativeResidual;
 
-            cout << "Mean Execution Time: "
-                << benchmark.mean << " ms\n";
+            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
+            standardDeviation << fixed << setprecision(4)
+                              << benchmark.standardDeviation << " ms";
+            maxResidual << fixed << setprecision(4)
+                        << verification.maxAbsoluteError;
+            relativeResidual << fixed << setprecision(4)
+                             << verification.relativeResidual;
 
-            cout << "Standard Deviation:  "
-                << benchmark.standardDeviation << " ms\n";
-
-            cout << "Maximum Absolute Residual: "
-                << verification.maxAbsoluteError << "\n";
-
-            cout << "Relative Residual: "
-                << verification.relativeResidual << "\n";
-
-            cout << "Verification: "
-                << status << "\n";
-
-            cout << "----------------------------------------\n";
+            printAlignedResult("Mean Execution Time", meanTime.str());
+            printAlignedResult("Standard Deviation", standardDeviation.str());
+            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+            printAlignedResult("Relative Residual", relativeResidual.str());
+            printAlignedResult("Verification", status);
         }
     }
 
