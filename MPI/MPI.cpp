@@ -463,12 +463,15 @@ int main(int argc, char* argv[]){
         const int testMatrixSize = 2;
         vector<int> testRowCounts, testRowDisplacements;
         calculateRowDistribution(testMatrixSize, processCount, testRowCounts, testRowDisplacements);
-        Matrix original(0, 0), inverse(0, 0);
+        Matrix original(0, 0), inverse(0, 0), reference(0, 0);
         if (rank == 0) {
             original = generateMatrix(2, settings.randomSeed);
             inverse = Matrix(2, 2);
+            reference = Matrix(2, 2);
         }
 
+        bool referenceSuccess = true;
+        if (rank == 0) referenceSuccess = invertMatrixReference(original, reference);
         double warmupTime = 0.0;
         bool allRunsSuccessful = runMPIIteration(original, inverse, testMatrixSize,
             rank, processCount, testRowCounts, testRowDisplacements, warmupTime);
@@ -488,7 +491,7 @@ int main(int argc, char* argv[]){
         int testPassed = 0;
         if (rank == 0) {
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
-            if (allRunsSuccessful) verification = verifySequentialInverse(original, inverse);
+            if (allRunsSuccessful && referenceSuccess) verification = verifyInverse(original, inverse, reference);
             if (verification.passed) printMatrixFull(inverse, "Inverse Matrix (MPI)");
             const BenchmarkResult benchmark = calculateStatistics(runTimes);
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
@@ -564,11 +567,15 @@ int main(int argc, char* argv[]){
 
         Matrix original(0, 0);
         Matrix inverse(0, 0);
+        Matrix reference(0, 0);
+        bool referenceSuccess = true;
 
         if (rank == 0) {
             original = generateMatrix(matrixSizeValue, settings.randomSeed);
             printMatrixPreview(original);
             inverse = Matrix(matrixSizeValue, matrixSizeValue);
+            reference = Matrix(matrixSizeValue, matrixSizeValue);
+            referenceSuccess = invertMatrixReference(original, reference);
         }
 
         if (rank == 0) {
@@ -632,8 +639,8 @@ int main(int argc, char* argv[]){
         VerificationResult verification{ false, 0.0, 0.0, 0.0 };
 
         if (rank == 0) {
-if (allRunsSuccessful) {
-                verification = verifySequentialInverse(original, inverse);
+if (allRunsSuccessful && referenceSuccess) {
+                verification = verifyInverse(original, inverse, reference);
             }
 
 }
@@ -658,7 +665,8 @@ if (allRunsSuccessful) {
                     runTimes[run],
                     status,
                     verification.maxAbsoluteError,
-                    verification.relativeResidual
+                    verification.relativeResidual,
+                    verification.maxReferenceError
                 );
             }
 
