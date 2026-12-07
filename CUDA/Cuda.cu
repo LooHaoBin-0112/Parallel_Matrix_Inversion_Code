@@ -730,9 +730,7 @@ int main(int argc, char* argv[]) {
         //Matrix Size Benchmark Loop
         //Each matrix size uses the same random seed.
         for (size_t matrixSize : settings.matrixSizes) {
-            cout << '\n';
-            printAlignedResult("Matrix Size",
-                to_string(matrixSize) + " x " + to_string(matrixSize));
+            printBenchmarkSectionTitle(matrixSize);
 
             //Generate the shared benchmark input matrix.
             Matrix original = generateMatrix(matrixSize, settings.randomSeed);
