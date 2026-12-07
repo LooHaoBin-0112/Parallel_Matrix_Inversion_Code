@@ -144,7 +144,14 @@ int main(int argc, char* argv[]) {
     if (settings.testingOnly) {
         const Matrix original = generateMatrix(2, settings.randomSeed);
         bool overallSuccess = true;
-        printAlignedResult("Matrix Size", "2 x 2");
+        printBenchmarkSectionTitle(2);
+
+        const vector<string> tableHeaders = {
+            "Threads", "Mean Time (ms)", "Std Dev (ms)",
+            "Max Abs Res", "Rel Res", "Status"
+        };
+        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+        printBenchmarkTableHeader(tableHeaders, columnWidths);
 
         for (int threadCount : THREAD_COUNTS) {
             omp_set_num_threads(threadCount);
@@ -159,18 +166,15 @@ int main(int argc, char* argv[]) {
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
 
             ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
-            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
-            standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation << " ms";
-            maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
-            relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
+            meanTime << fixed << setprecision(4) << benchmark.mean;
+            standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation;
+            maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
+            relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
 
-            printAlignedResult("Threads", to_string(threadCount));
-            printAlignedResult("Mean Execution Time", meanTime.str());
-            printAlignedResult("Standard Deviation", standardDeviation.str());
-            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-            printAlignedResult("Relative Residual", relativeResidual.str());
-            printAlignedResult("Verification", status);
-            cout << '\\n';
+            printBenchmarkTableRow({
+                to_string(threadCount), meanTime.str(), standardDeviation.str(),
+                maxResidual.str(), relativeResidual.str(), status
+            }, columnWidths);
             if (status != "PASS") overallSuccess = false;
         }
         return overallSuccess ? 0 : 1;
@@ -183,8 +187,7 @@ int main(int argc, char* argv[]) {
 
     //Matrix Size Benchmark Loop
     for (size_t matrixSize : settings.matrixSizes) {
-        cout << '\n';
-        printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
+        printBenchmarkSectionTitle(matrixSize);
 
         //Generate the same deterministic input matrix.
         const Matrix original = generateMatrix(
@@ -194,9 +197,14 @@ int main(int argc, char* argv[]) {
         printMatrixPreview(original);
 
         //Thread Count Benchmark Loop
-        for (int threadCount : THREAD_COUNTS) {
-            printAlignedResult("Threads", to_string(threadCount));
+        const vector<string> tableHeaders = {
+            "Threads", "Mean Time (ms)", "Std Dev (ms)",
+            "Max Abs Res", "Rel Res", "Status"
+        };
+        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+        printBenchmarkTableHeader(tableHeaders, columnWidths);
 
+        for (int threadCount : THREAD_COUNTS) {
             omp_set_num_threads(threadCount);
 
             Matrix inverse(matrixSize, matrixSize);
@@ -260,19 +268,18 @@ int main(int argc, char* argv[]) {
             ostringstream maxResidual;
             ostringstream relativeResidual;
 
-            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
+            meanTime << fixed << setprecision(4) << benchmark.mean;
             standardDeviation << fixed << setprecision(4)
-                              << benchmark.standardDeviation << " ms";
-            maxResidual << fixed << setprecision(4)
+                              << benchmark.standardDeviation;
+            maxResidual << scientific << setprecision(2)
                         << verification.maxAbsoluteError;
-            relativeResidual << fixed << setprecision(4)
+            relativeResidual << scientific << setprecision(2)
                              << verification.relativeResidual;
 
-            printAlignedResult("Mean Execution Time", meanTime.str());
-            printAlignedResult("Standard Deviation", standardDeviation.str());
-            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-            printAlignedResult("Relative Residual", relativeResidual.str());
-            printAlignedResult("Verification", status);
+            printBenchmarkTableRow({
+                to_string(threadCount), meanTime.str(), standardDeviation.str(),
+                maxResidual.str(), relativeResidual.str(), status
+            }, columnWidths);
         }
     }
 

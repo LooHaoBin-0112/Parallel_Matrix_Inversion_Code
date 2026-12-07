@@ -495,18 +495,22 @@ int main(int argc, char* argv[]){
             const BenchmarkResult benchmark = calculateStatistics(runTimes);
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
             ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
-            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
-            standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation << " ms";
-            maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
-            relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
+            meanTime << fixed << setprecision(4) << benchmark.mean;
+            standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation;
+            maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
+            relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
 
-            printAlignedResult("Matrix Size", "2 x 2");
-            printAlignedResult("Processes", to_string(processCount));
-            printAlignedResult("Mean Execution Time", meanTime.str());
-            printAlignedResult("Standard Deviation", standardDeviation.str());
-            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-            printAlignedResult("Relative Residual", relativeResidual.str());
-            printAlignedResult("Verification", status);
+            printBenchmarkSectionTitle(2);
+            const vector<string> tableHeaders = {
+                "Processes", "Mean Time (ms)", "Std Dev (ms)",
+                "Max Abs Res", "Rel Res", "Status"
+            };
+            const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+            printBenchmarkTableHeader(tableHeaders, columnWidths);
+            printBenchmarkTableRow({
+                to_string(processCount), meanTime.str(), standardDeviation.str(),
+                maxResidual.str(), relativeResidual.str(), status
+            }, columnWidths);
             testPassed = status == "PASS" ? 1 : 0;
         }
         MPI_Bcast(&testPassed, 1, MPI_INT, 0, MPI_COMM_WORLD);
@@ -546,9 +550,7 @@ int main(int argc, char* argv[]){
         const int matrixSize = static_cast<int>(matrixSizeValue);
 
         if (rank == 0) {
-            cout << '\n';
-            printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
-            printAlignedResult("Processes", to_string(processCount));
+            printBenchmarkSectionTitle(static_cast<size_t>(matrixSize));
             cout << "Starting benchmark...\n";
             cout.flush();
         }
@@ -687,34 +689,33 @@ int main(int argc, char* argv[]){
                 verification.relativeResidual
             );
 
-            cout << "\n";
+            const vector<string> tableHeaders = {
+                "Processes", "Mean Time (ms)", "Std Dev (ms)",
+                "Max Abs Res", "Rel Res", "Status"
+            };
+            const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+
             ostringstream meanTime;
             ostringstream standardDeviation;
             ostringstream maxResidual;
             ostringstream relativeResidual;
 
-            meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
+            meanTime << fixed << setprecision(4) << benchmark.mean;
             standardDeviation << fixed << setprecision(4)
-                              << benchmark.standardDeviation << " ms";
-            maxResidual << fixed << setprecision(4)
+                              << benchmark.standardDeviation;
+            maxResidual << scientific << setprecision(2)
                         << verification.maxAbsoluteError;
-            relativeResidual << fixed << setprecision(4)
+            relativeResidual << scientific << setprecision(2)
                              << verification.relativeResidual;
 
-            printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
-            printAlignedResult("Mean Execution Time", meanTime.str());
-            printAlignedResult("Standard Deviation", standardDeviation.str());
-            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-            printAlignedResult("Relative Residual", relativeResidual.str());
-            printAlignedResult("Verification", status);
+            printBenchmarkTableHeader(tableHeaders, columnWidths);
+            printBenchmarkTableRow({
+                to_string(processCount), meanTime.str(), standardDeviation.str(),
+                maxResidual.str(), relativeResidual.str(), status
+            }, columnWidths);
             cout.flush();
 
             completedMatrixCount++;
-
-            cout << "Completed matrix sizes: " << completedMatrixCount
-                 << " / " << settings.matrixSizes.size() << "\n";
-            cout << "Moving to next matrix size...\n";
-            cout.flush();
         }
 
         MPI_Barrier(MPI_COMM_WORLD);

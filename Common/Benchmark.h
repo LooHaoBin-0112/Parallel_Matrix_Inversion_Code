@@ -215,4 +215,56 @@ inline void printAlignedResult(
               << ":  " << value << '\n';
 }
 
+
+//Display a consistent matrix-size heading for benchmark tables.
+inline void printBenchmarkSectionTitle(size_t matrixSize) {
+    const std::string separator(80, '=');
+    std::cout << separator << '\n';
+    std::cout << "Matrix Size: " << matrixSize
+              << " x " << matrixSize << '\n';
+    std::cout << separator << '\n';
+}
+
+
+//Display a benchmark table header and separator.
+inline void printBenchmarkTableHeader(
+    const std::vector<std::string>& headers,
+    const std::vector<size_t>& widths
+) {
+    for (size_t column = 0; column < headers.size(); column++) {
+        std::cout << std::left << std::setw(static_cast<int>(widths[column]))
+                  << headers[column];
+        if (column + 1 < headers.size()) std::cout << " | ";
+    }
+    std::cout << '\n';
+
+    for (size_t column = 0; column < widths.size(); column++) {
+        std::cout << std::string(widths[column], '-');
+        if (column + 1 < widths.size()) std::cout << "-+-";
+    }
+    std::cout << '\n';
+}
+
+
+//Display one benchmark table row.
+inline void printBenchmarkTableRow(
+    const std::vector<std::string>& values,
+    const std::vector<size_t>& widths
+) {
+    for (size_t column = 0; column < values.size(); column++) {
+        if (column == 0 || column + 1 == values.size()) {
+            std::cout << std::left;
+        }
+        else {
+            std::cout << std::right;
+        }
+
+        std::cout << std::setw(static_cast<int>(widths[column]))
+                  << values[column];
+
+        if (column + 1 < values.size()) std::cout << " | ";
+    }
+    std::cout << '\n';
+}
+
 #endif
