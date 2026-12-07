@@ -18,12 +18,11 @@
 #include "Matrix.h"
 #include "MatrixUtils.h"
 #include "Benchmark.h"
+#include "BenchmarkConfig.h"
 
 using namespace std;
 
 //Benchmark Configuration
-const vector<size_t> MATRIX_SIZES = { 64, 128, 256, 512, 1024, 2048 };
-constexpr uint32_t RANDOM_SEED = 2026;
 const string CSV_FILE = "Results/cuda.csv";
 
 //CUDA Configuration
@@ -619,8 +618,14 @@ void appendCudaSummary(
 
 //CUDA Benchmark Execution
 //Performs warm-up, formal measurements and verification.
-int main() {
+int main(int argc, char* argv[]) {
     try {
+        BenchmarkSettings settings;
+        string configError;
+        if (!parseBenchmarkArguments(argc, argv, settings, configError)) {
+            cerr << "Invalid benchmark settings: " << configError << '\n';
+            return 1;
+        }
         cout << string(55, '=') << '\n';
         cout << "CUDA Matrix Inversion\n";
         cout << string(55, '=') << "\n";
@@ -666,7 +671,7 @@ int main() {
 
         cout << "Matrix Sizes: ";
 
-        for (size_t size : MATRIX_SIZES) {
+        for (size_t size : settings.matrixSizes) {
             cout << size << " ";
         }
 
@@ -680,13 +685,14 @@ int main() {
 
         //Matrix Size Benchmark Loop
         //Each matrix size uses the same random seed.
-        for (size_t matrixSize : MATRIX_SIZES) {
+        for (size_t matrixSize : settings.matrixSizes) {
             cout << '\n';
             printAlignedResult("Matrix Size",
                 to_string(matrixSize) + " x " + to_string(matrixSize));
 
             //Generate the shared benchmark input matrix.
-            Matrix original = generateMatrix(matrixSize, RANDOM_SEED);
+            Matrix original = generateMatrix(matrixSize, settings.randomSeed);
+            printMatrixPreview(original);
 
             //Warm-up Execution
             //Runs before formal performance measurements.

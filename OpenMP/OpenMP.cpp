@@ -6,18 +6,18 @@
 #include <iomanip>
 #include <algorithm>
 #include <cmath>
+#include <new>
 #include <omp.h>
 
 #include "Matrix.h"
 #include "MatrixUtils.h"
 #include "Benchmark.h"
+#include "BenchmarkConfig.h"
 
 using namespace std;
 
 //Benchmark Configuration
-const vector<size_t> MATRIX_SIZES = { 64, 128, 256, 512, 1024, 2048 };
 const vector<int> THREAD_COUNTS = { 1, 2, 4, 8, 16 };
-const uint32_t RANDOM_SEED = 2026;
 const string OUTPUT_FILE = "Results/openmp.csv";
 
 
@@ -125,7 +125,14 @@ bool invertMatrix(
 
 
 //Main
-int main() {
+int main(int argc, char* argv[]) {
+    try {
+        BenchmarkSettings settings;
+        string configError;
+        if (!parseBenchmarkArguments(argc, argv, settings, configError)) {
+            cerr << "Invalid benchmark settings: " << configError << '\n';
+            return 1;
+        }
     cout << string(55, '=') << '\n';
     cout << "OpenMP Matrix Inversion\n";
     cout << string(55, '=') << "\n\n";
@@ -139,15 +146,16 @@ int main() {
     writeCsvHeader(OUTPUT_FILE);
 
     //Matrix Size Benchmark Loop
-    for (size_t matrixSize : MATRIX_SIZES) {
+    for (size_t matrixSize : settings.matrixSizes) {
         cout << '\n';
         printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
 
         //Generate the same deterministic input matrix.
         const Matrix original = generateMatrix(
             matrixSize,
-            RANDOM_SEED
+            settings.randomSeed
         );
+        printMatrixPreview(original);
 
         //Thread Count Benchmark Loop
         for (int threadCount : THREAD_COUNTS) {
@@ -236,5 +244,14 @@ int main() {
     cout << "\nOpenMP Benchmark completed.\n";
     cout << "Results saved to: " << OUTPUT_FILE << "\n";
 
-    return 0;
+        return 0;
+    }
+    catch (const bad_alloc&) {
+        cerr << "Memory allocation failed. Reduce the matrix size and try again.\n";
+        return 1;
+    }
+    catch (const exception& error) {
+        cerr << "Benchmark error: " << error.what() << '\n';
+        return 1;
+    }
 }
