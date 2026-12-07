@@ -1,0 +1,63 @@
+
+#ifndef MATRIX_UTILS_H
+#define MATRIX_UTILS_H
+
+#include "Matrix.h"
+
+#include <cstddef>
+#include <cstdint>
+
+//Numerical Configuration
+//Shared by Sequential, OpenMP, MPI and CUDA.
+constexpr double PIVOT_THRESHOLD = 1e-12;
+constexpr double MAX_ERROR_THRESHOLD = 1e-9;
+constexpr double RESIDUAL_THRESHOLD = 1e-10;
+
+//Matrix Verification Result
+struct VerificationResult {
+    bool passed;
+    double maxAbsoluteError;
+    double relativeResidual;
+
+    //Difference between candidate and sequential reference.
+    double maxReferenceError = 0.0;
+};
+
+//Matrix Utility Function Declarations
+Matrix generateMatrix(size_t size, uint32_t seed);
+
+Matrix createIdentityMatrix(size_t size);
+
+Matrix copyMatrix(const Matrix& matrix);
+
+double calculateMaxAbsoluteError(
+    const Matrix& matrixA,
+    const Matrix& matrixB
+);
+
+double calculateMaxResidual(
+    const Matrix& original,
+    const Matrix& inverse
+);
+
+double calculateRelativeResidual(
+    const Matrix& original,
+    const Matrix& inverse
+);
+
+bool isFiniteMatrix(const Matrix& matrix);
+
+bool isValidPivot(double pivotValue);
+
+VerificationResult verifySequentialInverse(
+    const Matrix& original,
+    const Matrix& candidate
+);
+
+VerificationResult verifyInverse(
+    const Matrix& original,
+    const Matrix& candidate,
+    const Matrix& reference
+);
+
+#endif
