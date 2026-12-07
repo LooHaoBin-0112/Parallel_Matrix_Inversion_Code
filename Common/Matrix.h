@@ -18,7 +18,7 @@ struct Matrix {
         : rows(rowCount), cols(colCount) {
         //Prevent integer overflow during memory allocation.
         if (rowCount != 0 &&
-            colCount > std::numeric_limits<size_t>::max() / rowCount) {
+            colCount > (std::numeric_limits<size_t>::max)() / rowCount) {
             throw std::length_error("Matrix dimensions are too large.");
         }
 
