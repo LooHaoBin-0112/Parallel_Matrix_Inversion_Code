@@ -194,7 +194,15 @@ inline int generateAndDisplay(const std::filesystem::path& root) {
     const auto sequential = readRecords(directory / "sequential.csv", "Sequential", suspiciousZeroRows);
     const auto openmp = readRecords(directory / "openmp.csv", "OpenMP", suspiciousZeroRows);
     const auto mpi = readRecords(directory / "mpi.csv", "MPI", suspiciousZeroRows);
-    const auto cuda = readRecords(root / "CUDA" / "Results" / "cuda.csv", "CUDA", suspiciousZeroRows);
+    // All benchmark executables inherit the Controller working directory
+    // (the solution root), so CUDA writes to the same Results directory.
+    // Keep the old project-local location as a fallback for older runs.
+    const auto rootCudaCsv = directory / "cuda.csv";
+    const auto legacyCudaCsv = root / "CUDA" / "Results" / "cuda.csv";
+    const auto cudaPath = std::filesystem::exists(rootCudaCsv)
+        ? rootCudaCsv
+        : legacyCudaCsv;
+    const auto cuda = readRecords(cudaPath, "CUDA", suspiciousZeroRows);
 
     std::map<size_t, Record> baselines;
     for (const auto& record : sequential) {
