@@ -441,7 +441,8 @@ int main(int argc, char* argv[]){
         printLine("MPI Matrix Inversion");
         printLine(string(55, '='));
 
-        cout << "MPI Processes: " << processCount << "\n\n";
+        cout << "MPI Processes: " << processCount << "\n";
+        cout << "Random Seed: " << settings.randomSeed << "\n\n";
         cout.flush();
     }
 
@@ -467,7 +468,10 @@ int main(int argc, char* argv[]){
         cout << "Output file: " << OUTPUT_FILE << "\n";
         cout << "Warm-up runs: " << WARM_UP_RUNS << "\n";
         cout << "Benchmark runs: " << BENCHMARK_RUNS << "\n";
-        cout << "Matrix sizes: 64, 128, 256, 512, 1024, 2048\n";
+        cout << "Random seed: " << settings.randomSeed << "\n";
+        cout << "Matrix sizes: ";
+        for (size_t size : settings.matrixSizes) cout << size << " ";
+        cout << "\n";
         cout.flush();
     }
 
