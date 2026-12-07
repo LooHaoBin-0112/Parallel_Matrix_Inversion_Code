@@ -145,17 +145,22 @@ int main(int argc, char* argv[]) {
         const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
 
         ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
-        meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
-        standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation << " ms";
-        maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
-        relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
+        meanTime << fixed << setprecision(4) << benchmark.mean;
+        standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation;
+        maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
+        relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
 
-        printAlignedResult("Matrix Size", "2 x 2");
-        printAlignedResult("Mean Execution Time", meanTime.str());
-        printAlignedResult("Standard Deviation", standardDeviation.str());
-        printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-        printAlignedResult("Relative Residual", relativeResidual.str());
-        printAlignedResult("Verification", status);
+        printBenchmarkSectionTitle(2);
+        const vector<string> tableHeaders = {
+            "Mode", "Mean Time (ms)", "Std Dev (ms)",
+            "Max Abs Res", "Rel Res", "Status"
+        };
+        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+        printBenchmarkTableHeader(tableHeaders, columnWidths);
+        printBenchmarkTableRow({
+            "Sequential", meanTime.str(), standardDeviation.str(),
+            maxResidual.str(), relativeResidual.str(), status
+        }, columnWidths);
         return status == "PASS" ? 0 : 1;
     }
 
@@ -233,7 +238,7 @@ int main(int argc, char* argv[]) {
 
         //Display Benchmark Results
         const vector<string> tableHeaders = {
-            "Algorithm", "Mean Time (ms)", "Std Dev (ms)",
+            "Mode", "Mean Time (ms)", "Std Dev (ms)",
             "Max Abs Res", "Rel Res", "Status"
         };
         const vector<size_t> columnWidths = { 12, 16, 14, 13, 10, 8 };
@@ -244,9 +249,9 @@ int main(int argc, char* argv[]) {
         ostringstream relativeResidual;
 
         meanTime << fixed << setprecision(4) << benchmark.mean;
-        standardDeviation << scientific << setprecision(4)
+        standardDeviation << fixed << setprecision(4)
                           << benchmark.standardDeviation;
-        maxResidual << scientific << setprecision(4)
+        maxResidual << scientific << setprecision(2)
                     << verification.maxAbsoluteError;
         relativeResidual << scientific << setprecision(2)
                          << verification.relativeResidual;
