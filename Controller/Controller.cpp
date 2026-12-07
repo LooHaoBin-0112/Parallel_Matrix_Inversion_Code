@@ -17,6 +17,8 @@
 #endif
 #include <windows.h>
 
+#include "BenchmarkSummary.h"
+
 using namespace std;
 namespace fs = std::filesystem;
 
@@ -271,6 +273,9 @@ bool runAll(const fs::path& outputDirectory, const fs::path& solutionDirectory, 
     if (runProgram(outputDirectory / "OpenMP.exe", arguments) != 0) successful = false;
     if (runMPI(outputDirectory / "MPI.exe", solutionDirectory, arguments) != 0) successful = false;
     if (runProgram(outputDirectory / "CUDA.exe", arguments) != 0) successful = false;
+    if (successful) {
+        if (benchmark_summary::generateAndDisplay(solutionDirectory) != 0) successful = false;
+    }
     return successful;
 }
 
@@ -298,6 +303,7 @@ int main() {
         cout << '\n';
         printMenuOption("[7]  Benchmark Settings");
         printMenuOption("[8]  OpenMP Schedule Comparison (N=2000, 16 threads)");
+        printMenuOption("[9]  Generate Performance Summary from CSV");
         printMenuOption("[0]  Exit");
         cout << "\nEnter your choice: ";
 
@@ -348,8 +354,11 @@ int main() {
         else if (choice == "8") {
             runProgram(outputDirectory / "OpenMP.exe", "--schedule-benchmark 2000 16");
         }
+        else if (choice == "9") {
+            benchmark_summary::generateAndDisplay(solutionDirectory);
+        }
         else {
-            cout << "\nInvalid option. Please select 0 to 8.\n";
+            cout << "\nInvalid option. Please select 0 to 9.\n";
         }
 
         cout << "\nPress Enter to return to the main menu...";

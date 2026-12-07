@@ -183,3 +183,23 @@ OpenMP executable. Microsoft documents `/openmp:llvm` as experimental and
 notes that its required libomp DLLs are not redistributable; therefore, this
 configuration is intended for the local assignment environment, not as a
 standalone redistributable binary.
+
+
+## Unified Performance Summary
+
+After selecting Controller menu option 5 (Run All), the controller reads the
+Sequential, OpenMP, MPI and CUDA CSV summary records and generates
+\`Results/performance_summary.csv\`. The same report can be regenerated with
+menu option 9 without rerunning the benchmark.
+
+The summary contains the original and augmented matrix dimensions, the
+Sequential baseline time, parallel time, speedup and efficiency. OpenMP
+efficiency is calculated using the thread count; MPI efficiency uses the
+process count. CUDA uses End-to-End Time for the cross-implementation speedup
+and reports GPU Execution Pipeline Time separately. CUDA efficiency is left
+blank because a GPU's hardware execution resources are not directly comparable
+to a CPU thread or MPI process count.
+
+Only matrix sizes with a successful Sequential baseline are included.
+All timings are measured values read from the generated CSV files; the
+summary utility does not invent or estimate benchmark results.
