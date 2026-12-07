@@ -574,7 +574,7 @@ void initializeCSV() {
         << "Record Type,Run Number,"
         << "Execution Time (ms),Kernel Time (ms),End-to-End Time (ms),"
         << "Mean (ms),Standard Deviation (ms),"
-        << "Verification Status,Maximum Absolute Error,Relative Residual\n";
+        << "Verification Status,Maximum Absolute Error,Relative Residual,Maximum Reference Error\n";
 }
 
 
@@ -587,7 +587,8 @@ void appendCudaRun(
     double endToEndTime,
     const string& status,
     double maxError,
-    double relativeResidual
+    double relativeResidual,
+    double maxReferenceError
 ) {
     ofstream outputFile(CSV_FILE, ios::app);
 
@@ -706,6 +707,8 @@ int main(int argc, char* argv[]) {
 
         if (settings.testingOnly) {
             const Matrix original = generateMatrix(2, settings.randomSeed);
+            Matrix reference(2, 2);
+            const bool referenceSuccess = invertMatrixReference(original, reference);
             vector<double> kernelTimes, endToEndTimes;
             kernelTimes.reserve(BENCHMARK_RUNS);
             endToEndTimes.reserve(BENCHMARK_RUNS);
@@ -724,7 +727,7 @@ int main(int argc, char* argv[]) {
             }
 
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
-            if (allRunsSuccessful) verification = verifySequentialInverse(original, finalInverse);
+            if (allRunsSuccessful && referenceSuccess) verification = verifyInverse(original, finalInverse, reference);
             if (verification.passed) printMatrixFull(finalInverse, "Inverse Matrix (CUDA)");
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
             const BenchmarkResult kernelStatistics = calculateStatistics(kernelTimes);
@@ -776,6 +779,8 @@ int main(int argc, char* argv[]) {
 
             //Generate the shared benchmark input matrix.
             Matrix original = generateMatrix(matrixSize, settings.randomSeed);
+            Matrix reference(matrixSize, matrixSize);
+            const bool referenceSuccess = invertMatrixReference(original, reference);
             printMatrixPreview(original);
 
             //Warm-up Execution
@@ -834,7 +839,7 @@ inversionSuccess = false;
             //Correctness Verification
             //Uses the shared numerical validation criteria.
 VerificationResult verification =
-                verifySequentialInverse(original, finalInverse);
+                verifyInverse(original, finalInverse, reference);
 
             string verificationStatus =
                 verification.passed ? "PASS" : "FAIL";
@@ -869,7 +874,8 @@ ostringstream maxResidual;
                     endToEndTimes[i],
                     verificationStatus,
                     verification.maxAbsoluteError,
-                    verification.relativeResidual
+                    verification.relativeResidual,
+                    verification.maxReferenceError
                 );
             }
 
@@ -912,6 +918,7 @@ ostringstream maxResidual;
                     { "Std Dev (ms)", endToEndDeviation.str() },
                     { "Max Abs Res", maxResidualFormatted.str() },
                     { "Rel Res", relativeResidualFormatted.str() },
+                    { "Max Reference Error", maxReferenceResidualFormatted.str() },
                     { "Verification", verificationStatus }
                 },
                 true
