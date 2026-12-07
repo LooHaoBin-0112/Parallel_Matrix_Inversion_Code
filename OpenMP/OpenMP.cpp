@@ -280,9 +280,8 @@ int main(int argc, char* argv[]) {
                     { "Verification", status }
                 }
             );
-
+            printBenchmarkSectionEnd();
         }
-        printBenchmarkSectionEnd();
     }
 
     //Final Summary
