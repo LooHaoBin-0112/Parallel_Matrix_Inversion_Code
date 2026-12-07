@@ -277,6 +277,15 @@ inline void printBenchmarkRunTable(
         std::cout << '\n';
     }
 
+    //Separate measured run values from the summary metrics.
+    if (!summary.empty()) {
+        std::cout << std::string(metricWidth, '-');
+        for (size_t run = 0; run < runCount; run++) {
+            std::cout << "-+-" << std::string(runWidth, '-');
+        }
+        std::cout << '\n';
+    }
+
     //Print summary label/value pairs horizontally with calculated widths.
     if (!summary.empty()) {
         size_t summaryLabelWidth = 0;
