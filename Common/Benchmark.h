@@ -216,6 +216,16 @@ inline void printAlignedResult(
 }
 
 
+//Display a consistent matrix-size heading for benchmark tables.
+inline void printBenchmarkSectionTitle(size_t matrixSize) {
+    const std::string separator(80, '=');
+    std::cout << separator << '\n';
+    std::cout << "Matrix Size: " << matrixSize
+              << " x " << matrixSize << '\n';
+    std::cout << separator << '\n';
+}
+
+
 //Display a benchmark table header and separator.
 inline void printBenchmarkTableHeader(
     const std::vector<std::string>& headers,

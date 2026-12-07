@@ -546,9 +546,7 @@ int main(int argc, char* argv[]){
         const int matrixSize = static_cast<int>(matrixSizeValue);
 
         if (rank == 0) {
-            cout << '\n';
-            printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
-            printAlignedResult("Processes", to_string(processCount));
+            printBenchmarkSectionTitle(static_cast<size_t>(matrixSize));
             cout << "Starting benchmark...\n";
             cout.flush();
         }

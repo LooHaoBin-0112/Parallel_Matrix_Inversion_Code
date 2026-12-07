@@ -730,9 +730,7 @@ int main(int argc, char* argv[]) {
         //Matrix Size Benchmark Loop
         //Each matrix size uses the same random seed.
         for (size_t matrixSize : settings.matrixSizes) {
-            cout << '\n';
-            printAlignedResult("Matrix Size",
-                to_string(matrixSize) + " x " + to_string(matrixSize));
+            printBenchmarkSectionTitle(matrixSize);
 
             //Generate the shared benchmark input matrix.
             Matrix original = generateMatrix(matrixSize, settings.randomSeed);
@@ -883,23 +881,23 @@ int main(int argc, char* argv[]) {
             ostringstream meanKernelTime;
             ostringstream meanEndToEndTime;
             ostringstream endToEndDeviation;
-            ostringstream maxResidual;
-            ostringstream relativeResidual;
+            ostringstream maxResidualFormatted;
+            ostringstream relativeResidualFormatted;
 
             meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean;
             meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean;
             endToEndDeviation << scientific << setprecision(4)
                               << endToEndStatistics.standardDeviation;
-            maxResidual << scientific << setprecision(4)
-                        << verification.maxAbsoluteError;
-            relativeResidual << scientific << setprecision(2)
-                             << verification.relativeResidual;
+            maxResidualFormatted << scientific << setprecision(4)
+                                 << verification.maxAbsoluteError;
+            relativeResidualFormatted << scientific << setprecision(2)
+                                      << verification.relativeResidual;
 
             printBenchmarkTableHeader(tableHeaders, columnWidths);
             printBenchmarkTableRow({
                 to_string(THREADS_PER_BLOCK), meanKernelTime.str(),
                 meanEndToEndTime.str(), endToEndDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), verificationStatus
+                maxResidualFormatted.str(), relativeResidualFormatted.str(), verificationStatus
             }, columnWidths);
         }
 

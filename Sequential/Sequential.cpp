@@ -166,8 +166,7 @@ int main(int argc, char* argv[]) {
 
     //Matrix Size Benchmark Loop
     for (size_t matrixSize : settings.matrixSizes) {
-        cout << '\n';
-        printAlignedResult("Matrix Size", to_string(matrixSize) + " x " + to_string(matrixSize));
+        printBenchmarkSectionTitle(matrixSize);
 
         //Generate the deterministic input matrix.
         const Matrix original = generateMatrix(
