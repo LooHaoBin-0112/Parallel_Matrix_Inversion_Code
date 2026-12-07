@@ -549,9 +549,7 @@ int main(int argc, char* argv[]){
 
         if (rank == 0) {
             printBenchmarkSectionTitle(static_cast<size_t>(matrixSize));
-            cout << "Starting benchmark...\n";
-            cout.flush();
-        }
+}
 
         vector<int> rowCounts;
         vector<int> rowDisplacements;
@@ -573,9 +571,7 @@ int main(int argc, char* argv[]){
         }
 
         if (rank == 0) {
-            cout << "Warm-up...\n";
-            cout.flush();
-        }
+}
 
         double warmupTime = 0.0;
 
@@ -629,27 +625,17 @@ int main(int argc, char* argv[]){
             if (rank == 0) {
                 runTimes.push_back(elapsedTime);
 
-                cout << "Run " << setw(2) << run + 1
-                     << " / " << BENCHMARK_RUNS << ": "
-                     << fixed << setprecision(4)
-                     << elapsedTime << " ms\n";
-                cout.flush();
-            }
+}
         }
 
         VerificationResult verification{ false, 0.0, 0.0, 0.0 };
 
         if (rank == 0) {
-            cout << "\nStarting verification...\n";
-            cout.flush();
-
-            if (allRunsSuccessful) {
+if (allRunsSuccessful) {
                 verification = verifySequentialInverse(original, inverse);
             }
 
-            cout << "Verification completed.\n";
-            cout.flush();
-        }
+}
 
         if (rank == 0) {
             const BenchmarkResult benchmark = calculateStatistics(runTimes);
@@ -687,12 +673,6 @@ int main(int argc, char* argv[]){
                 verification.relativeResidual
             );
 
-            const vector<string> tableHeaders = {
-                "Processes", "Mean Time (ms)", "Std Dev (ms)",
-                "Max Abs Res", "Rel Res", "Status"
-            };
-            const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
-
             ostringstream meanTime;
             ostringstream standardDeviation;
             ostringstream maxResidual;
@@ -706,11 +686,17 @@ int main(int argc, char* argv[]){
             relativeResidual << scientific << setprecision(2)
                              << verification.relativeResidual;
 
-            printBenchmarkTableHeader(tableHeaders, columnWidths);
-            printBenchmarkTableRow({
-                to_string(processCount), meanTime.str(), standardDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), status
-            }, columnWidths);
+            printBenchmarkRunTable(
+                { { "Time (ms)", runTimes } },
+                {
+                    { "Processes", to_string(processCount) },
+                    { "Mean Time (ms)", meanTime.str() },
+                    { "Std Dev (ms)", standardDeviation.str() },
+                    { "Max Abs Res", maxResidual.str() },
+                    { "Rel Res", relativeResidual.str() },
+                    { "Verification", status }
+                }
+            );
             printBenchmarkSectionEnd();
             cout.flush();
 
