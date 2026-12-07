@@ -164,6 +164,7 @@ int runCapturedTest(const string& command) {
 
         if (trimmedLine.rfind("Random Seed:", 0) == 0 ||
             trimmedLine.rfind("Random seed:", 0) == 0 ||
+            trimmedLine.rfind("MPI Processes:", 0) == 0 ||
             trimmedLine.rfind("GPU:", 0) == 0 ||
             trimmedLine.rfind("Compute Capability:", 0) == 0 ||
             trimmedLine.rfind("Multiprocessors:", 0) == 0 ||

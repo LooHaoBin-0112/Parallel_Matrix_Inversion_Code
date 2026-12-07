@@ -170,7 +170,7 @@ int main(int argc, char* argv[]) {
             printAlignedResult("Maximum Absolute Residual", maxResidual.str());
             printAlignedResult("Relative Residual", relativeResidual.str());
             printAlignedResult("Verification", status);
-            cout << '\\n';
+            cout << '\n';
             if (status != "PASS") overallSuccess = false;
         }
         return overallSuccess ? 0 : 1;
