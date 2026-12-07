@@ -23,67 +23,80 @@ const string OUTPUT_FILE = "Results/openmp.csv";
 
 //Matrix Inversion using Gauss-Jordan Elimination with Partial Pivoting
 //Reuse one OpenMP team across pivot stages; each stage has coordinated pivot
-//operations followed by independent target-row elimination.
+//operations followed by independent target-row elimination on [A | I].
 bool invertMatrix(const Matrix& original, Matrix& inverse,
     int threadCount, omp_sched_t scheduleKind) {
     if (original.rows == 0 || original.rows != original.cols ||
         original.empty() || !isFiniteMatrix(original) || threadCount < 1) return false;
 
     const size_t size = original.rows;
-    Matrix working = original;
-    inverse = createIdentityMatrix(size);
+    const size_t width = 2 * size;
+    Matrix augmented = createAugmentedMatrix(original);
     bool singular = false;
     omp_set_schedule(scheduleKind, 0);
 
-#pragma omp parallel num_threads(threadCount) shared(working, inverse, singular)
+#pragma omp parallel num_threads(threadCount) shared(augmented, singular)
     {
+        //Pivot stages are sequential because stage k+1 depends on stage k.
         for (size_t pivotCol = 0; pivotCol < size; pivotCol++) {
 #pragma omp single
             {
                 size_t pivotRow = pivotCol;
-                double maxPivot = std::abs(working(pivotCol, pivotCol));
+                double maxPivot = std::abs(augmented(pivotCol, pivotCol));
+
                 for (size_t row = pivotCol + 1; row < size; row++) {
-                    const double value = std::abs(working(row, pivotCol));
-                    if (value > maxPivot) { maxPivot = value; pivotRow = row; }
+                    const double value = std::abs(augmented(row, pivotCol));
+                    if (value > maxPivot) {
+                        maxPivot = value;
+                        pivotRow = row;
+                    }
                 }
 
-                if (!isValidPivot(maxPivot)) singular = true;
+                if (!isValidPivot(maxPivot)) {
+                    singular = true;
+                }
                 else {
+                    //Swap all 2N elements so both halves remain aligned.
                     if (pivotRow != pivotCol) {
-                        for (size_t col = 0; col < size; col++) {
-                            std::swap(working(pivotCol, col), working(pivotRow, col));
-                            std::swap(inverse(pivotCol, col), inverse(pivotRow, col));
+                        for (size_t col = 0; col < width; col++) {
+                            std::swap(
+                                augmented(pivotCol, col),
+                                augmented(pivotRow, col)
+                            );
                         }
                     }
-                    const double pivotValue = working(pivotCol, pivotCol);
-                    for (size_t col = pivotCol; col < size; col++)
-                        working(pivotCol, col) /= pivotValue;
-                    for (size_t col = 0; col < size; col++)
-                        inverse(pivotCol, col) /= pivotValue;
-                    working(pivotCol, pivotCol) = 1.0;
+
+                    const double pivotValue = augmented(pivotCol, pivotCol);
+                    for (size_t col = 0; col < width; col++) {
+                        augmented(pivotCol, col) /= pivotValue;
+                    }
+                    augmented(pivotCol, pivotCol) = 1.0;
                 }
             }
-            // single's implicit barrier publishes the normalized pivot row.
+            //The single barrier publishes the normalized pivot row.
             if (singular) break;
 
 #pragma omp for schedule(runtime)
             for (long long row = 0; row < static_cast<long long>(size); row++) {
                 if (row == static_cast<long long>(pivotCol)) continue;
+
                 const size_t target = static_cast<size_t>(row);
-                const double factor = working(target, pivotCol);
+                const double factor = augmented(target, pivotCol);
                 if (factor == 0.0) continue;
-                for (size_t col = pivotCol + 1; col < size; col++)
-                    working(target, col) -= factor * working(pivotCol, col);
-                for (size_t col = 0; col < size; col++)
-                    inverse(target, col) -= factor * inverse(pivotCol, col);
-                working(target, pivotCol) = 0.0;
+
+                //Each iteration reads the pivot row and writes one target row.
+                for (size_t col = 0; col < width; col++) {
+                    augmented(target, col) -=
+                        factor * augmented(pivotCol, col);
+                }
+                augmented(target, pivotCol) = 0.0;
             }
-            // omp-for's implicit barrier completes this pivot stage.
+            //The omp-for barrier completes this stage before the next pivot.
         }
     }
-    return !singular && isFiniteMatrix(inverse);
-}
 
+    return !singular && extractInverseMatrix(augmented, inverse);
+}
 
 //Run the teacher-template schedule comparison at a fixed matrix size.
 int runScheduleComparison(size_t matrixSize, int threadCount) {

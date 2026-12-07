@@ -27,6 +27,10 @@ Matrix generateMatrix(size_t size, uint32_t seed);
 
 Matrix createIdentityMatrix(size_t size);
 
+//Build and extract the shared row-major [A | I] augmented representation.
+Matrix createAugmentedMatrix(const Matrix& original);
+bool extractInverseMatrix(const Matrix& augmented, Matrix& inverse);
+
 Matrix copyMatrix(const Matrix& matrix);
 
 double calculateMaxAbsoluteError(

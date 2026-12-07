@@ -58,6 +58,52 @@ Matrix generateMatrix(size_t size, uint32_t seed) {
 }
 
 
+
+//Augmented Matrix Construction
+//Builds [A | I] in one contiguous row-major N x 2N matrix.
+Matrix createAugmentedMatrix(const Matrix& original) {
+    if (original.rows == 0 ||
+        original.rows != original.cols ||
+        !isFiniteMatrix(original)) {
+        throw std::invalid_argument("Cannot augment an invalid square matrix.");
+    }
+
+    const size_t size = original.rows;
+    if (size > std::numeric_limits<size_t>::max() / 2) {
+        throw std::length_error("Augmented matrix dimensions are too large.");
+    }
+
+    Matrix augmented(size, 2 * size);
+    for (size_t row = 0; row < size; row++) {
+        for (size_t col = 0; col < size; col++) {
+            augmented(row, col) = original(row, col);
+        }
+        augmented(row, size + row) = 1.0;
+    }
+    return augmented;
+}
+
+
+//Inverse Extraction
+//Copies the right half of [A | A^-1] into an N x N result matrix.
+bool extractInverseMatrix(const Matrix& augmented, Matrix& inverse) {
+    if (augmented.rows == 0 ||
+        augmented.rows > std::numeric_limits<size_t>::max() / 2 ||
+        augmented.cols != 2 * augmented.rows ||
+        !isFiniteMatrix(augmented)) {
+        return false;
+    }
+
+    const size_t size = augmented.rows;
+    inverse = Matrix(size, size);
+    for (size_t row = 0; row < size; row++) {
+        for (size_t col = 0; col < size; col++) {
+            inverse(row, col) = augmented(row, size + col);
+        }
+    }
+    return isFiniteMatrix(inverse);
+}
+
 //Identity Matrix Initialization
 //Creates an identity matrix with diagonal elements equal to 1.
 Matrix createIdentityMatrix(size_t size) {

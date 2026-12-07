@@ -203,3 +203,13 @@ to a CPU thread or MPI process count.
 Only matrix sizes with a successful Sequential baseline are included.
 All timings are measured values read from the generated CSV files; the
 summary utility does not invent or estimate benchmark results.
+
+
+## Shared Augmented-Matrix Representation
+
+Sequential and OpenMP now construct the same contiguous row-major
+\`N x 2N\` augmented matrix \`[A | I]\` used by the MPI and CUDA implementations.
+Pivot swaps, normalization and elimination operate across the complete
+augmented row. The inverse is extracted from the right half only after all
+pivot stages have completed. This keeps the mathematical input, storage
+representation and row-operation definition aligned across all four versions.

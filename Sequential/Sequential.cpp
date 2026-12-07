@@ -20,11 +20,11 @@ const string OUTPUT_FILE = "Results/sequential.csv";
 
 
 //Matrix Inversion using Gauss-Jordan Elimination with Partial Pivoting
+//Uses one contiguous row-major N x 2N augmented matrix [A | I].
 bool invertMatrix(
     const Matrix& original,
     Matrix& inverse
 ) {
-    //Validate dimensions, storage and input values.
     if (original.rows == 0 ||
         original.rows != original.cols ||
         original.empty() ||
@@ -33,90 +33,59 @@ bool invertMatrix(
     }
 
     const size_t size = original.rows;
+    const size_t width = 2 * size;
+    Matrix augmented = createAugmentedMatrix(original);
 
-    Matrix working = original;
-    inverse = createIdentityMatrix(size);
-
-    //Gauss-Jordan Elimination
+    //Gauss-Jordan Elimination with Partial Pivoting.
     for (size_t pivotCol = 0; pivotCol < size; pivotCol++) {
-        //Find the row with the largest absolute pivot value.
         size_t pivotRow = pivotCol;
-        double maxPivot = abs(working(pivotCol, pivotCol));
+        double maxPivot = std::abs(augmented(pivotCol, pivotCol));
 
+        //Find the largest absolute pivot in the remaining column.
         for (size_t row = pivotCol + 1; row < size; row++) {
-            const double currentValue = abs(working(row, pivotCol));
-
-            if (currentValue > maxPivot) {
-                maxPivot = currentValue;
+            const double value = std::abs(augmented(row, pivotCol));
+            if (value > maxPivot) {
+                maxPivot = value;
                 pivotRow = row;
             }
         }
 
-        //Reject zero, extremely small or non-finite pivots.
-        if (!isValidPivot(maxPivot)) {
-            return false;
-        }
+        if (!isValidPivot(maxPivot)) return false;
 
-        //Swap pivot rows when necessary.
+        //Swap the complete augmented rows, including both [A | I] halves.
         if (pivotRow != pivotCol) {
-            for (size_t col = 0; col < size; col++) {
-                swap(
-                    working(pivotCol, col),
-                    working(pivotRow, col)
-                );
-
-                swap(
-                    inverse(pivotCol, col),
-                    inverse(pivotRow, col)
+            for (size_t col = 0; col < width; col++) {
+                std::swap(
+                    augmented(pivotCol, col),
+                    augmented(pivotRow, col)
                 );
             }
         }
 
-        const double pivotValue = working(pivotCol, pivotCol);
-
-        //Normalize the pivot row.
-        for (size_t col = pivotCol; col < size; col++) {
-            working(pivotCol, col) /= pivotValue;
+        //Normalize the complete pivot row.
+        const double pivotValue = augmented(pivotCol, pivotCol);
+        for (size_t col = 0; col < width; col++) {
+            augmented(pivotCol, col) /= pivotValue;
         }
+        augmented(pivotCol, pivotCol) = 1.0;
 
-        for (size_t col = 0; col < size; col++) {
-            inverse(pivotCol, col) /= pivotValue;
-        }
-
-        working(pivotCol, pivotCol) = 1.0;
-
-        //Eliminate the pivot column from all other rows.
+        //Eliminate the pivot column from every other row.
         for (size_t row = 0; row < size; row++) {
-            if (row == pivotCol) {
-                continue;
+            if (row == pivotCol) continue;
+
+            const double factor = augmented(row, pivotCol);
+            if (factor == 0.0) continue;
+
+            for (size_t col = 0; col < width; col++) {
+                augmented(row, col) -=
+                    factor * augmented(pivotCol, col);
             }
-
-            const double factor = working(row, pivotCol);
-
-            if (factor == 0.0) {
-                continue;
-            }
-
-            //Update the remaining elements in the working matrix.
-            for (size_t col = pivotCol + 1; col < size; col++) {
-                working(row, col) -=
-                    factor * working(pivotCol, col);
-            }
-
-            //Apply the same elimination operation to the inverse.
-            for (size_t col = 0; col < size; col++) {
-                inverse(row, col) -=
-                    factor * inverse(pivotCol, col);
-            }
-
-            working(row, pivotCol) = 0.0;
+            augmented(row, pivotCol) = 0.0;
         }
     }
 
-    //Reject invalid numerical results.
-    return isFiniteMatrix(inverse);
+    return extractInverseMatrix(augmented, inverse);
 }
-
 
 //Main
 int main(int argc, char* argv[]) {
