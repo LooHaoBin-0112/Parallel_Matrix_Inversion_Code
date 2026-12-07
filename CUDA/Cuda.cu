@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <vector>
 #include <string>
@@ -11,7 +10,7 @@
 #include <stdexcept>
 #include <limits>
 #include <cstdint>
-#include <filesystem>
+#include <direct.h>
 
 #include <cuda_runtime.h>
 
@@ -527,7 +526,7 @@ CudaInversionResult invertMatrixCUDA(const Matrix& original) {
 //Creates the result directory and initializes the CSV file.
 void initializeCSV() {
     //Use standard filesystem operations for Windows and Linux.
-    filesystem::create_directories("Results");
+    _mkdir("Results");
 
     ofstream outputFile(CSV_FILE, ios::trunc);
 
