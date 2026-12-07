@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CUDA/CUDA.vcxproj" Id="9fa6cbbf-3f71-4172-bd57-3bc7906ed896" />
+  <Project Path="MPI/MPI.vcxproj" Id="0738b61a-2dd1-44e5-a8f0-d350831a52c4" />
+  <Project Path="Parallel_Matrix_Inversion_Code/Parallel_Matrix_Inversion_Code.vcxproj" Id="aee9162e-67dd-496d-a424-d062c0cfe4c6" />
+  <Project Path="Sequential/Sequential.vcxproj" Id="97318f12-af25-46e3-841e-6dbac8495381" />
+</Solution>
