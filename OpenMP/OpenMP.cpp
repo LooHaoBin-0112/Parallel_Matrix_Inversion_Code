@@ -290,7 +290,7 @@ int main(int argc, char* argv[]) {
             //Verification
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
 
-            if (allRunsSuccessful) {
+            if (allRunsSuccessful && referenceSuccess) {
                 verification = verifyInverse(original, inverse, reference);
             }
 
