@@ -8,6 +8,9 @@
 #include <limits>
 #include <algorithm>
 #include <cctype>
+#include <random>
+#include <cstdint>
+#include <cmath>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -61,124 +64,20 @@ string formatScientific(double value) {
 }
 
 
-//Parse an unsigned integer without signs or decimal points.
-bool parseUnsignedInput(const string& input, unsigned long long& value) {
-    if (input.empty()) return false;
-    for (unsigned char character : input) {
-        if (!isdigit(character)) return false;
-    }
-    try {
-        size_t parsedCharacters = 0;
-        value = stoull(input, &parsedCharacters);
-        return parsedCharacters == input.size();
-    }
-    catch (...) {
-        return false;
-    }
-}
+//Display the fixed benchmark configuration.
+void displayBenchmarkSettings(const BenchmarkSettings& settings) {
+    (void)settings;
 
-
-//Remove leading and trailing spaces.
-string trimInput(const string& input) {
-    const size_t first = input.find_first_not_of(" \t");
-    if (first == string::npos) return "";
-    const size_t last = input.find_last_not_of(" \t");
-    return input.substr(first, last - first + 1);
-}
-
-
-//Read and validate custom matrix sizes.
-bool parseMatrixSizes(const string& input, vector<size_t>& sizes, string& errorMessage) {
-    if (input.empty() || input.back() == ',') {
-        errorMessage = "Enter a complete comma-separated list of matrix sizes.";
-        return false;
-    }
-
-    stringstream stream(input);
-    string token;
-    vector<size_t> parsedSizes;
-
-    while (getline(stream, token, ',')) {
-        token = trimInput(token);
-        unsigned long long value = 0;
-
-        if (!parseUnsignedInput(token, value) ||
-            value < MIN_MATRIX_SIZE || value > MAX_MATRIX_SIZE) {
-            errorMessage = "Use whole numbers from 2 to 4096. Zero, negative values, decimals and letters are not allowed.";
-            return false;
-        }
-
-        const size_t matrixSize = static_cast<size_t>(value);
-        if (find(parsedSizes.begin(), parsedSizes.end(), matrixSize) != parsedSizes.end()) {
-            errorMessage = "Duplicate matrix sizes are not allowed.";
-            return false;
-        }
-
-        parsedSizes.push_back(matrixSize);
-        if (parsedSizes.size() > MAX_MATRIX_COUNT) {
-            errorMessage = "Enter no more than 20 matrix sizes.";
-            return false;
-        }
-    }
-
-    if (parsedSizes.empty()) {
-        errorMessage = "Enter at least one matrix size.";
-        return false;
-    }
-
-    sizes = parsedSizes;
-    return true;
-}
-
-
-//Prompt for a custom matrix size list.
-void promptMatrixSizes(BenchmarkSettings& settings) {
-    while (true) {
-        cout << "\nEnter matrix sizes separated by commas.\n";
-        cout << "Allowed range: 2 to 4096. Maximum 20 sizes.\n";
-        cout << "Do not enter zero, negative values, decimals, letters or duplicates.\n";
-        cout << "Large sizes may require substantial memory and execution time.\n";
-        cout << "Matrix sizes: ";
-
-        string input;
-        if (!getline(cin, input)) return;
-
-        vector<size_t> parsedSizes;
-        string errorMessage;
-        if (parseMatrixSizes(input, parsedSizes, errorMessage)) {
-            settings.matrixSizes = parsedSizes;
-            cout << "Matrix sizes updated successfully.\n";
-            return;
-        }
-
-        cout << "Invalid matrix sizes: " << errorMessage << '\n';
-    }
-}
-
-
-//Prompt for a random seed.
-void promptRandomSeed(BenchmarkSettings& settings) {
-    while (true) {
-        cout << "Random Seed (0 to 4294967295, Enter for 2026): ";
-        string input;
-        if (!getline(cin, input)) return;
-
-        if (input.empty()) {
-            settings.randomSeed = 2026;
-            cout << "Using default seed 2026.\n";
-            return;
-        }
-
-        unsigned long long value = 0;
-        if (parseUnsignedInput(input, value) &&
-            value <= (numeric_limits<unsigned int>::max)()) {
-            settings.randomSeed = value;
-            cout << "Random seed updated successfully.\n";
-            return;
-        }
-
-        cout << "Invalid seed. Enter a whole number from 0 to 4294967295.\n";
-    }
+    cout << "\n" << string(55, '=') << '\n';
+    cout << "BENCHMARK DETAILS\n";
+    cout << string(55, '=') << '\n';
+    printDetail("Matrix Sizes", "64, 128, 256, 512, 1024, 2048");
+    printDetail("Random Seed", "2026");
+    printDetail("Random Range", "-10 to +10");
+    printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
+    printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
+    printDetail("Numerical Precision", "Double");
+    cout << string(55, '=') << '\n';
 }
 
 
@@ -208,50 +107,76 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
 }
 
 
-//Settings submenu
-void settingsMenu(BenchmarkSettings& settings) {
-    string choice;
-    while (true) {
-        cout << "\n" << string(55, '=') << '\n';
-        cout << "BENCHMARK SETTINGS MENU\n";
-        cout << string(55, '=') << '\n';
-        printMenuOption("[1]  Use Default Matrix Sizes");
-        printMenuOption("[2]  Use Custom Matrix Sizes");
-        printMenuOption("[3]  View Current Settings");
-        printMenuOption("[0]  Back");
-        cout << "\nSelect an option: ";
-
-        if (!getline(cin, choice) || choice == "0") return;
-
-        if (choice == "1") {
-            settings.matrixSizes = DEFAULT_MATRIX_SIZES;
-            cout << "\nDefault matrix sizes selected.\n";
-            promptRandomSeed(settings);
-            displayBenchmarkSettings(settings);
-        }
-        else if (choice == "2") {
-            promptMatrixSizes(settings);
-            promptRandomSeed(settings);
-            displayBenchmarkSettings(settings);
-        }
-        else if (choice == "3") {
-            displayBenchmarkSettings(settings);
-        }
-        else {
-            cout << "Invalid option. Please select 0 to 3.\n";
-        }
-    }
-}
-
-
 //Build the same command-line settings for every implementation.
-string buildBenchmarkArguments(const BenchmarkSettings& settings) {
+string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOnly = false) {
     ostringstream arguments;
     arguments << settings.randomSeed << " " << settings.matrixSizes.size();
     for (size_t matrixSize : settings.matrixSizes) {
         arguments << " " << matrixSize;
     }
+    if (testingOnly) arguments << " --test-only";
     return arguments.str();
+}
+
+
+//Display the deterministic 2x2 matrix used by all four implementations.
+void displayTestingMatrix(unsigned int seed) {
+    mt19937 generator(seed);
+    uniform_real_distribution<double> distribution(-10.0, 10.0);
+    double values[2][2] = {};
+
+    for (size_t row = 0; row < 2; row++) {
+        double rowSum = 0.0;
+        for (size_t col = 0; col < 2; col++) {
+            if (row != col) {
+                values[row][col] = distribution(generator);
+                rowSum += abs(values[row][col]);
+            }
+        }
+        values[row][row] = rowSum + 1.0;
+    }
+
+    const auto previousFlags = cout.flags();
+    const auto previousPrecision = cout.precision();
+
+    cout << "\n" << string(55, '=') << '\n';
+    cout << "2x2 MATRIX TESTING\n";
+    cout << string(55, '=') << '\n';
+    cout << "Random Seed : " << seed << '\n';
+    cout << "Random Range: -10 to +10 (off-diagonal values)\n";
+    cout << "Generated Matrix A:\n";
+    cout << fixed << setprecision(4);
+    for (size_t row = 0; row < 2; row++) {
+        cout << setw(12) << values[row][0]
+             << setw(12) << values[row][1] << '\n';
+    }
+    cout.flags(previousFlags);
+    cout.precision(previousPrecision);
+    cout << string(55, '=') << '\n';
+}
+
+
+//Run a single implementation in correctness-testing mode.
+int runTestProgram(const fs::path& executable, const string& arguments, const string& label) {
+    cout << "\nTesting " << label << "...\n";
+    const int result = runProgram(executable, arguments);
+    printAlignedResult(label, result == 0 ? "PASS" : "FAIL");
+    return result;
+}
+
+
+//Run MPI correctness testing with two processes; do not run benchmark process counts.
+int runMPITest(const fs::path& executable, const string& arguments) {
+    if (!fs::exists(executable)) {
+        cerr << "\nMPI executable not found: " << executable.string() << '\n';
+        return 1;
+    }
+
+    cout << "\nTesting MPI with 2 processes...\n";
+    const string command = "mpiexec -n 2 \"" + executable.string() + "\" " + arguments;
+    const int result = system(command.c_str());
+    printAlignedResult("MPI", result == 0 ? "PASS" : "FAIL");
+    return result;
 }
 
 
@@ -323,18 +248,20 @@ int main() {
     string choice;
 
     while (true) {
-        cout << "\n" << string(55, '=') << '\n';
-        cout << "MATRIX INVERSION BENCHMARK\n";
-        cout << "PARALLEL COMPUTING\n";
+        cout << string(55, '=') << '\n';
+        cout << "             PARALLEL MATRIX INVERSION\n";
         cout << string(55, '=') << "\n\n";
         printMenuOption("[1]  Run Sequential");
         printMenuOption("[2]  Run OpenMP");
         printMenuOption("[3]  Run MPI");
         printMenuOption("[4]  Run CUDA");
         printMenuOption("[5]  Run All");
-        printMenuOption("[6]  Benchmark Settings");
+        cout << '\n';
+        printMenuOption("[6]  2x2 Matrix Testing");
+        cout << '\n';
+        printMenuOption("[7]  Benchmark Settings");
         printMenuOption("[0]  Exit");
-        cout << "\nSelect an option: ";
+        cout << "\nEnter your choice: ";
 
         if (!getline(cin, choice)) break;
         const string arguments = buildBenchmarkArguments(settings);
@@ -364,10 +291,24 @@ int main() {
             }
         }
         else if (choice == "6") {
-            settingsMenu(settings);
+            const string testArguments = buildBenchmarkArguments(settings, true);
+            displayTestingMatrix(static_cast<unsigned int>(settings.randomSeed));
+
+            bool testPassed = true;
+            if (runTestProgram(outputDirectory / "Sequential.exe", testArguments, "Sequential") != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "OpenMP.exe", testArguments, "OpenMP") != 0) testPassed = false;
+            if (runMPITest(outputDirectory / "MPI.exe", testArguments) != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "CUDA.exe", testArguments, "CUDA") != 0) testPassed = false;
+
+            cout << "\n" << string(55, '=') << '\n';
+            printAlignedResult("2x2 Matrix Testing", testPassed ? "ALL PASS" : "FAILED");
+            cout << string(55, '=') << '\n';
+        }
+        else if (choice == "7") {
+            displayBenchmarkSettings(settings);
         }
         else {
-            cout << "\nInvalid option. Please select 0 to 6.\n";
+            cout << "\nInvalid option. Please select 0 to 7.\n";
         }
 
         cout << "\nPress Enter to return to the main menu...";
