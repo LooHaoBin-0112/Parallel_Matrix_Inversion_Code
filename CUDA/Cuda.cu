@@ -623,7 +623,8 @@ void appendCudaSummary(
     double standardDeviation,
     const string& status,
     double maxError,
-    double relativeResidual
+    double relativeResidual,
+    double maxReferenceError
 ) {
     ofstream outputFile(CSV_FILE, ios::app);
 
