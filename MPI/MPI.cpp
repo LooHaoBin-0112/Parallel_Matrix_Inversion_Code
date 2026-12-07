@@ -51,7 +51,7 @@ void initializeCsv(const string& fileName){
 
         writeCsvHeader(fileName);
         ofstream outputFile(fileName, ios::app);
-        for (const string& row : historicalRows) outputFile << row << '\\n';
+        for (const string& row : historicalRows) outputFile << row << '\n';
     }
 }
 
