@@ -10,6 +10,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <utility>
 namespace benchmark_summary {
 struct Record {
     size_t n=0; std::string method; int count=0;
