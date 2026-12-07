@@ -222,11 +222,12 @@ inline void printAlignedResult(
 inline void printBenchmarkSectionTitle(size_t matrixSize) {
     const std::string separator(80, '=');
     std::cout << separator << '\n';
-    std::cout << "Matrix Size: " << matrixSize
+    std::cout << "Original Matrix: " << matrixSize
               << " x " << matrixSize << '\n';
+    std::cout << "Augmented Matrix: " << matrixSize
+              << " x " << (2 * matrixSize) << '\n';
     std::cout << separator << '\n';
 }
-
 
 
 //Display all formal run measurements and summary metrics in one aligned table.

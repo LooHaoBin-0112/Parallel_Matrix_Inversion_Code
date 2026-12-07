@@ -22,105 +22,145 @@ const string OUTPUT_FILE = "Results/openmp.csv";
 
 
 //Matrix Inversion using Gauss-Jordan Elimination with Partial Pivoting
-bool invertMatrix(
-    const Matrix& original,
-    Matrix& inverse
-) {
-    //Validate dimensions, storage and input values.
-    if (original.rows == 0 ||
-        original.rows != original.cols ||
-        original.empty() ||
-        !isFiniteMatrix(original)) {
-        return false;
-    }
+//Reuse one OpenMP team across pivot stages; each stage has coordinated pivot
+//operations followed by independent target-row elimination.
+bool invertMatrix(const Matrix& original, Matrix& inverse,
+    int threadCount, omp_sched_t scheduleKind) {
+    if (original.rows == 0 || original.rows != original.cols ||
+        original.empty() || !isFiniteMatrix(original) || threadCount < 1) return false;
 
     const size_t size = original.rows;
-
     Matrix working = original;
     inverse = createIdentityMatrix(size);
+    bool singular = false;
+    omp_set_schedule(scheduleKind, 0);
 
-    //Gauss-Jordan Elimination
-    for (size_t pivotCol = 0; pivotCol < size; pivotCol++) {
-        //Find the row with the largest absolute pivot value.
-        size_t pivotRow = pivotCol;
-        double maxPivot = abs(working(pivotCol, pivotCol));
+#pragma omp parallel num_threads(threadCount) shared(working, inverse, singular)
+    {
+        for (size_t pivotCol = 0; pivotCol < size; pivotCol++) {
+#pragma omp single
+            {
+                size_t pivotRow = pivotCol;
+                double maxPivot = std::abs(working(pivotCol, pivotCol));
+                for (size_t row = pivotCol + 1; row < size; row++) {
+                    const double value = std::abs(working(row, pivotCol));
+                    if (value > maxPivot) { maxPivot = value; pivotRow = row; }
+                }
 
-        for (size_t row = pivotCol + 1; row < size; row++) {
-            const double currentValue = abs(working(row, pivotCol));
-
-            if (currentValue > maxPivot) {
-                maxPivot = currentValue;
-                pivotRow = row;
+                if (!isValidPivot(maxPivot)) singular = true;
+                else {
+                    if (pivotRow != pivotCol) {
+                        for (size_t col = 0; col < size; col++) {
+                            std::swap(working(pivotCol, col), working(pivotRow, col));
+                            std::swap(inverse(pivotCol, col), inverse(pivotRow, col));
+                        }
+                    }
+                    const double pivotValue = working(pivotCol, pivotCol);
+                    for (size_t col = pivotCol; col < size; col++)
+                        working(pivotCol, col) /= pivotValue;
+                    for (size_t col = 0; col < size; col++)
+                        inverse(pivotCol, col) /= pivotValue;
+                    working(pivotCol, pivotCol) = 1.0;
+                }
             }
-        }
+            // single's implicit barrier publishes the normalized pivot row.
+            if (singular) break;
 
-        //Reject zero, extremely small or non-finite pivots.
-        if (!isValidPivot(maxPivot)) {
-            return false;
-        }
-
-        //Swap pivot rows when necessary.
-        if (pivotRow != pivotCol) {
-            for (size_t col = 0; col < size; col++) {
-                swap(
-                    working(pivotCol, col),
-                    working(pivotRow, col)
-                );
-
-                swap(
-                    inverse(pivotCol, col),
-                    inverse(pivotRow, col)
-                );
+#pragma omp for schedule(runtime)
+            for (long long row = 0; row < static_cast<long long>(size); row++) {
+                if (row == static_cast<long long>(pivotCol)) continue;
+                const size_t target = static_cast<size_t>(row);
+                const double factor = working(target, pivotCol);
+                if (factor == 0.0) continue;
+                for (size_t col = pivotCol + 1; col < size; col++)
+                    working(target, col) -= factor * working(pivotCol, col);
+                for (size_t col = 0; col < size; col++)
+                    inverse(target, col) -= factor * inverse(pivotCol, col);
+                working(target, pivotCol) = 0.0;
             }
-        }
-
-        const double pivotValue = working(pivotCol, pivotCol);
-
-        //Normalize the pivot row.
-        for (size_t col = pivotCol; col < size; col++) {
-            working(pivotCol, col) /= pivotValue;
-        }
-
-        for (size_t col = 0; col < size; col++) {
-            inverse(pivotCol, col) /= pivotValue;
-        }
-
-        working(pivotCol, pivotCol) = 1.0;
-
-        //Eliminate the pivot column from all other rows.
-        //Each thread updates a different matrix row.
-#pragma omp parallel for schedule(static)
-        for (long long row = 0;
-            row < static_cast<long long>(size);
-            row++) {
-            if (row == static_cast<long long>(pivotCol)) {
-                continue;
-            }
-
-            const double factor = working(row, pivotCol);
-
-            if (factor == 0.0) {
-                continue;
-            }
-
-            //Update the remaining elements in the working matrix.
-            for (size_t col = pivotCol + 1; col < size; col++) {
-                working(row, col) -=
-                    factor * working(pivotCol, col);
-            }
-
-            //Apply the same elimination operation to the inverse.
-            for (size_t col = 0; col < size; col++) {
-                inverse(row, col) -=
-                    factor * inverse(pivotCol, col);
-            }
-
-            working(row, pivotCol) = 0.0;
+            // omp-for's implicit barrier completes this pivot stage.
         }
     }
+    return !singular && isFiniteMatrix(inverse);
+}
 
-    //Reject invalid numerical results.
-    return isFiniteMatrix(inverse);
+
+//Run the teacher-template schedule comparison at a fixed matrix size.
+int runScheduleComparison(size_t matrixSize, int threadCount) {
+    if (matrixSize < MIN_CUSTOM_MATRIX_SIZE || matrixSize > MAX_CUSTOM_MATRIX_SIZE ||
+        threadCount < 1) {
+        cerr << "Invalid schedule benchmark configuration.\n";
+        return 1;
+    }
+    filesystem::create_directories("Results");
+    const string output = "Results/openmp_schedule.csv";
+    ofstream csv(output, ios::trunc);
+    if (!csv) { cerr << "Unable to create " << output << '\n'; return 1; }
+
+    csv << "Matrix Size,Augmented Rows,Augmented Columns,Threads,Schedule,Iteration,"
+        << "Execution Time (ms),Mean Time (ms),Std Dev (ms),Max Absolute Residual,"
+        << "Relative Residual,Verification\n";
+
+    const Matrix original = generateMatrix(matrixSize, 2026);
+    const vector<pair<string, omp_sched_t>> schedules = {
+        {"static", omp_sched_static}, {"dynamic", omp_sched_dynamic},
+        {"guided", omp_sched_guided}, {"auto", omp_sched_auto}
+    };
+    omp_set_dynamic(0);
+    bool overallSuccess = true;
+
+    cout << "\nOpenMP Schedule Comparison\n";
+    printAlignedResult("Original Matrix", to_string(matrixSize) + " x " + to_string(matrixSize));
+    printAlignedResult("Augmented Matrix", to_string(matrixSize) + " x " + to_string(2 * matrixSize));
+    printAlignedResult("Threads", to_string(threadCount));
+    printAlignedResult("Formal Iterations", "4");
+    cout << string(78, '-') << '\n';
+    cout << left << setw(12) << "Schedule" << right << setw(16) << "1st (ms)"
+         << setw(16) << "2nd (ms)" << setw(16) << "3rd (ms)"
+         << setw(16) << "4th (ms)" << setw(16) << "Average (ms)" << '\n';
+
+    for (const auto& item : schedules) {
+        Matrix inverse(matrixSize, matrixSize);
+        if (!invertMatrix(original, inverse, threadCount, item.second)) {
+            cerr << "Warm-up failed for schedule " << item.first << '\n';
+            overallSuccess = false;
+            continue;
+        }
+        vector<double> times;
+        times.reserve(4);
+        bool successful = true;
+        for (int iteration = 1; iteration <= 4; iteration++) {
+            Timer timer;
+            timer.start();
+            const bool ok = invertMatrix(original, inverse, threadCount, item.second);
+            const double elapsed = timer.stop();
+            if (!ok) { successful = false; break; }
+            times.push_back(elapsed);
+        }
+        VerificationResult verification{false, 0.0, 0.0, 0.0};
+        if (successful) verification = verifySequentialInverse(original, inverse);
+        const string status = successful && verification.passed ? "PASS" : "FAIL";
+        if (status != "PASS") overallSuccess = false;
+        const BenchmarkResult stats = calculateStatistics(times);
+
+        cout << left << setw(12) << item.first;
+        for (size_t i = 0; i < 4; i++) {
+            cout << right << setw(16);
+            if (i < times.size()) cout << fixed << setprecision(4) << times[i];
+            else cout << "N/A";
+        }
+        cout << right << setw(16) << fixed << setprecision(4) << stats.mean << '\n';
+
+        for (size_t i = 0; i < times.size(); i++)
+            csv << matrixSize << ',' << matrixSize << ',' << 2 * matrixSize << ','
+                << threadCount << ',' << item.first << ',' << (i + 1) << ','
+                << fixed << setprecision(10) << times[i] << ',' << stats.mean << ','
+                << stats.standardDeviation << ',' << verification.maxAbsoluteError << ','
+                << verification.relativeResidual << ',' << status << '\n';
+    }
+    printAlignedResult("Verification", overallSuccess ? "PASS" : "FAIL");
+    printAlignedResult("CSV Output", output);
+    return overallSuccess ? 0 : 1;
 }
 
 
@@ -129,6 +169,16 @@ int main(int argc, char* argv[]) {
     try {
         BenchmarkSettings settings;
         string configError;
+        if (argc == 4 && string(argv[1]) == "--schedule-benchmark") {
+            unsigned long long n = 0, threads = 0;
+            if (!parseUnsignedInteger(argv[2], n) || !parseUnsignedInteger(argv[3], threads) ||
+                n < MIN_CUSTOM_MATRIX_SIZE || n > MAX_CUSTOM_MATRIX_SIZE ||
+                threads == 0 || threads > 1024) {
+                cerr << "Usage: OpenMP.exe --schedule-benchmark <N> <threads>\n";
+                return 1;
+            }
+            return runScheduleComparison(static_cast<size_t>(n), static_cast<int>(threads));
+        }
         if (!parseBenchmarkArguments(argc, argv, settings, configError)) {
             cerr << "Invalid benchmark settings: " << configError << '\n';
             return 1;
@@ -157,7 +207,7 @@ int main(int argc, char* argv[]) {
             Matrix inverse(2, 2);
             bool allRunsSuccessful = true;
             auto inversionTask = [&]() {
-                if (!invertMatrix(original, inverse)) allRunsSuccessful = false;
+                if (!invertMatrix(original, inverse, threadCount, omp_sched_static)) allRunsSuccessful = false;
             };
             const BenchmarkResult benchmark = runBenchmark(inversionTask);
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
@@ -205,7 +255,7 @@ int main(int argc, char* argv[]) {
 
             //Reuse the same input matrix for every benchmark run.
             auto inversionTask = [&]() {
-                const bool successful = invertMatrix(original, inverse);
+                const bool successful = invertMatrix(original, inverse, threadCount, omp_sched_static);
 
                 if (!successful) {
                     allRunsSuccessful = false;
