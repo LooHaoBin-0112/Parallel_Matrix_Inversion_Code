@@ -197,13 +197,6 @@ int main(int argc, char* argv[]) {
         printMatrixPreview(original);
 
         //Thread Count Benchmark Loop
-        const vector<string> tableHeaders = {
-            "Threads", "Mean Time (ms)", "Std Dev (ms)",
-            "Max Abs Res", "Rel Res", "Status"
-        };
-        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
-        printBenchmarkTableHeader(tableHeaders, columnWidths);
-
         for (int threadCount : THREAD_COUNTS) {
             omp_set_num_threads(threadCount);
 
@@ -262,7 +255,7 @@ int main(int argc, char* argv[]) {
                 verification.relativeResidual
             );
 
-            //Display Benchmark Results
+            //Display run measurements and summary metrics for this thread count.
             ostringstream meanTime;
             ostringstream standardDeviation;
             ostringstream maxResidual;
@@ -276,10 +269,18 @@ int main(int argc, char* argv[]) {
             relativeResidual << scientific << setprecision(2)
                              << verification.relativeResidual;
 
-            printBenchmarkTableRow({
-                to_string(threadCount), meanTime.str(), standardDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), status
-            }, columnWidths);
+            printBenchmarkRunTable(
+                { { "Time (ms)", benchmark.runTimes } },
+                {
+                    { "Threads", to_string(threadCount) },
+                    { "Mean Time (ms)", meanTime.str() },
+                    { "Std Dev (ms)", standardDeviation.str() },
+                    { "Max Abs Res", maxResidual.str() },
+                    { "Rel Res", relativeResidual.str() },
+                    { "Verification", status }
+                }
+            );
+
         }
         printBenchmarkSectionEnd();
     }
