@@ -113,6 +113,7 @@ int runProgram(const fs::path& executable){
     }
 
     cout << "\nStarting: " << executable.filename().string() << "\n";
+    cout.flush();
 
     const string command = "\"" + executable.string() + "\"";
     const int result = system(command.c_str());
