@@ -1,6 +1,7 @@
 #ifndef BENCHMARK_H
 #define BENCHMARK_H
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -10,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <utility>
 
 //Benchmark Configuration
 //Defines the warm-up and formal benchmark repetitions.
@@ -225,6 +227,61 @@ inline void printBenchmarkSectionTitle(size_t matrixSize) {
     std::cout << separator << '\n';
 }
 
+
+
+//Display all formal run measurements and summary metrics in one aligned table.
+inline void printBenchmarkRunTable(
+    const std::vector<std::pair<std::string, std::vector<double>>>& runRows,
+    const std::vector<std::pair<std::string, std::string>>& summary
+) {
+    size_t metricWidth = 6;
+    for (const auto& row : runRows) {
+        metricWidth = std::max(metricWidth, row.first.size());
+    }
+
+    const size_t runWidth = 8;
+    const size_t runCount = runRows.empty() ? 0 : runRows.front().second.size();
+
+    //Print run-number headings.
+    std::cout << std::left << std::setw(static_cast<int>(metricWidth)) << "Metric";
+    for (size_t run = 0; run < runCount; run++) {
+        std::cout << " | " << std::right
+                  << std::setw(static_cast<int>(runWidth))
+                  << ("Run " + std::to_string(run + 1));
+    }
+    std::cout << '\n';
+
+    //Print the separator below the run headings.
+    std::cout << std::string(metricWidth, '-');
+    for (size_t run = 0; run < runCount; run++) {
+        std::cout << "-+-" << std::string(runWidth, '-');
+    }
+    std::cout << '\n';
+
+    //Print each measured metric as one horizontal row.
+    for (const auto& row : runRows) {
+        std::cout << std::left << std::setw(static_cast<int>(metricWidth))
+                  << row.first;
+        for (double value : row.second) {
+            std::ostringstream formatted;
+            formatted << std::fixed << std::setprecision(4) << value;
+            std::cout << " | " << std::right
+                      << std::setw(static_cast<int>(runWidth))
+                      << formatted.str();
+        }
+        std::cout << '\n';
+    }
+
+    //Print summary label/value pairs horizontally with calculated widths.
+    if (!summary.empty()) {
+        for (size_t i = 0; i < summary.size(); i++) {
+            if (i > 0) std::cout << " | ";
+            std::cout << std::left << summary[i].first
+                      << " | " << std::right << summary[i].second;
+        }
+        std::cout << '\n';
+    }
+}
 
 //Display a separator after a completed benchmark table.
 inline void printBenchmarkSectionEnd() {
