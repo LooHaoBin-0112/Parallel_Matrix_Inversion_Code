@@ -350,7 +350,7 @@ int main() {
             runProgram(outputDirectory / "OpenMP.exe", "--schedule-benchmark 2000 16");
         }
         else {
-            cout << "\nInvalid option. Please select 0 to 9.\n";
+            cout << "\nInvalid option. Please select 0 to 8.\n";
         }
 
         cout << "\nPress Enter to return to the main menu...";
