@@ -283,7 +283,7 @@ inline void printBenchmarkRunTable(
         for (size_t run = 0; run < runCount; run++) {
             std::cout << "-+-" << std::string(runWidth, '-');
         }
-        std::cout << '\\n';
+        std::cout << '\n';
     }
 
     //Print summary label/value pairs horizontally with calculated widths.
