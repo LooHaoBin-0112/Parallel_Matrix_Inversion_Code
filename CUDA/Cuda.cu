@@ -876,7 +876,8 @@ ostringstream maxResidual;
                     { "Max Abs Res", maxResidualFormatted.str() },
                     { "Rel Res", relativeResidualFormatted.str() },
                     { "Verification", verificationStatus }
-                }
+                },
+                true
             );
             printBenchmarkSectionEnd();
         }
