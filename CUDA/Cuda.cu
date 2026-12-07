@@ -610,7 +610,8 @@ void appendCudaRun(
         << ",,"
         << status << ","
         << maxError << ","
-        << relativeResidual << "\n";
+        << relativeResidual << ","
+        << maxReferenceError << "\n";
 }
 
 
@@ -647,7 +648,8 @@ void appendCudaSummary(
         << standardDeviation << ","
         << status << ","
         << maxError << ","
-        << relativeResidual << "\n";
+        << relativeResidual << ","
+        << maxReferenceError << "\n";
 }
 
 
@@ -734,7 +736,7 @@ int main(int argc, char* argv[]) {
             const BenchmarkResult kernelStatistics = calculateStatistics(kernelTimes);
             const BenchmarkResult endToEndStatistics = calculateStatistics(endToEndTimes);
 
-            ostringstream meanKernelTime, meanEndToEndTime, endToEndDeviation, maxResidual, relativeResidual;
+            ostringstream meanKernelTime, meanEndToEndTime, endToEndDeviation, maxResidual, relativeResidual, maxReferenceResidual;
             meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean;
             meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean;
             endToEndDeviation << fixed << setprecision(4) << endToEndStatistics.standardDeviation;
