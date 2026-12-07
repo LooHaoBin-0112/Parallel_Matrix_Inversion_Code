@@ -236,13 +236,7 @@ int main(int argc, char* argv[]) {
             verification.relativeResidual
         );
 
-        //Display Benchmark Results
-        const vector<string> tableHeaders = {
-            "Mode", "Mean Time (ms)", "Std Dev (ms)",
-            "Max Abs Res", "Rel Res", "Status"
-        };
-        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
-
+        //Display all run measurements and summary metrics in one table.
         ostringstream meanTime;
         ostringstream standardDeviation;
         ostringstream maxResidual;
@@ -256,11 +250,16 @@ int main(int argc, char* argv[]) {
         relativeResidual << scientific << setprecision(2)
                          << verification.relativeResidual;
 
-        printBenchmarkTableHeader(tableHeaders, columnWidths);
-        printBenchmarkTableRow({
-            "Sequential", meanTime.str(), standardDeviation.str(),
-            maxResidual.str(), relativeResidual.str(), status
-        }, columnWidths);
+        printBenchmarkRunTable(
+            { { "Time (ms)", benchmark.runTimes } },
+            {
+                { "Mean Time (ms)", meanTime.str() },
+                { "Std Dev (ms)", standardDeviation.str() },
+                { "Max Abs Res", maxResidual.str() },
+                { "Rel Res", relativeResidual.str() },
+                { "Verification", status }
+            }
+        );
         printBenchmarkSectionEnd();
     }
 
