@@ -628,7 +628,7 @@ int main(int argc, char* argv[]) {
         }
         cout << string(55, '=') << '\n';
         cout << "CUDA Matrix Inversion\n";
-        cout << string(55, '=') << "\n";
+        cout << string(55, '=') << '\n';
 
         //Detect available CUDA devices.
         int deviceCount = 0;
@@ -713,6 +713,7 @@ int main(int argc, char* argv[]) {
                 meanEndToEndTime.str(), endToEndDeviation.str(),
                 maxResidual.str(), relativeResidual.str(), status
             }, columnWidths);
+            printBenchmarkSectionEnd();
             return status == "PASS" ? 0 : 1;
         }
 
@@ -903,6 +904,7 @@ int main(int argc, char* argv[]) {
                 meanEndToEndTime.str(), endToEndDeviation.str(),
                 maxResidualFormatted.str(), relativeResidualFormatted.str(), verificationStatus
             }, columnWidths);
+            printBenchmarkSectionEnd();
         }
 
         //Final Benchmark Result
