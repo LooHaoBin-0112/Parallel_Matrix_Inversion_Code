@@ -23,11 +23,11 @@ using namespace std;
 namespace fs = std::filesystem;
 
 struct BenchmarkSettings {
-    vector<size_t> matrixSizes = { 128, 256, 500, 1000, 1500 };
+    vector<size_t> matrixSizes = { 128, 256, 512, 768, 1024 };
     unsigned long long randomSeed = 2026;
 };
 
-const vector<size_t> DEFAULT_MATRIX_SIZES = { 128, 256, 500, 1000, 1500 };
+const vector<size_t> DEFAULT_MATRIX_SIZES = { 128, 256, 512, 768, 1024 };
 const vector<int> PROCESS_COUNTS = { 1, 2, 4, 8, 16 };
 const int WARM_UP_RUNS = 1;
 const int BENCHMARK_RUNS = 10;
