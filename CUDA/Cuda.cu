@@ -574,7 +574,7 @@ void initializeCSV() {
         << "Record Type,Run Number,"
         << "Execution Time (ms),Kernel Time (ms),End-to-End Time (ms),"
         << "Mean (ms),Standard Deviation (ms),"
-        << "Verification Status,Maximum Absolute Error,Relative Residual,Maximum Reference Error\n";
+        << "Verification Status,Maximum Absolute Residual,Relative Residual,Maximum Reference Error\n";
 }
 
 
