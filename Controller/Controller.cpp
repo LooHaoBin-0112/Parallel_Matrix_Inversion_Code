@@ -88,7 +88,8 @@ string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOn
     arguments << settings.randomSeed << " ";
 
     if (testingOnly) {
-        arguments << "1 2 --test-only";
+        //Run the normal benchmark flow for one 2x2 matrix.
+        arguments << "1 2";
         return arguments.str();
     }
 
@@ -124,11 +125,11 @@ void displayTestingMatrix(unsigned int seed) {
     cout << "2x2 MATRIX TESTING\n";
     cout << string(55, '=') << '\n';
     printDetail("Random Seed", to_string(seed));
-    printDetail("Random Range", "-10 to +10 (off-diagonal values)");
-    cout << "Generated Matrix A:\n";
+    printDetail("Random Range", "-10 to +10");
+    printDetail("Generated Matrix A", "");
     cout << fixed << setprecision(4);
     for (size_t row = 0; row < 2; row++) {
-        cout << string(20, ' ')
+        cout << string(31, ' ')
              << setw(12) << values[row][0]
              << setw(12) << values[row][1] << '\n';
     }
@@ -157,24 +158,28 @@ int runCapturedTest(const string& command) {
             line.pop_back();
         }
 
-        //Hide the machine-specific GPU model from the test output.
-        if (line.rfind("GPU:", 0) == 0) {
+        //Remove repeated configuration and machine-specific details.
+        const size_t firstText = line.find_first_not_of(" \t");
+        const string trimmedLine = firstText == string::npos ? "" : line.substr(firstText);
+
+        if (trimmedLine.rfind("Random Seed:", 0) == 0 ||
+            trimmedLine.rfind("Random seed:", 0) == 0 ||
+            trimmedLine.rfind("GPU:", 0) == 0 ||
+            trimmedLine.rfind("Compute Capability:", 0) == 0 ||
+            trimmedLine.rfind("Multiprocessors:", 0) == 0 ||
+            trimmedLine.rfind("Global Memory:", 0) == 0) {
             continue;
         }
 
-        //Use one shared label for all four verification results.
-        const size_t verificationPosition = line.find("2x2 Verification");
-        if (verificationPosition != string::npos) {
-            const size_t separator = line.find(':', verificationPosition);
-            if (separator != string::npos) {
-                string status = line.substr(separator + 1);
-                const size_t firstCharacter = status.find_first_not_of(" \t");
-                if (firstCharacter != string::npos) {
-                    status.erase(0, firstCharacter);
-                }
-                printDetail("Verification", status);
-                continue;
-            }
+        //The shared matrix is already displayed once above all modules.
+        static int matrixRowsToSkip = 0;
+        if (trimmedLine == "Input Matrix:") {
+            matrixRowsToSkip = 2;
+            continue;
+        }
+        if (matrixRowsToSkip > 0) {
+            --matrixRowsToSkip;
+            continue;
         }
 
         cout << line << '\n';
