@@ -16,7 +16,7 @@
 //Benchmark Configuration
 //Provides shared settings for all benchmark implementations.
 struct BenchmarkSettings {
-    std::vector<size_t> matrixSizes = { 64, 128, 256, 512, 1024, 2048 };
+    std::vector<size_t> matrixSizes = { 128, 256, 500, 1000, 1500, 2000, 2500 };
     uint32_t randomSeed = 2026;
     bool testingOnly = false;
 };

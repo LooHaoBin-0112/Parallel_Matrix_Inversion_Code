@@ -21,11 +21,11 @@ using namespace std;
 namespace fs = std::filesystem;
 
 struct BenchmarkSettings {
-    vector<size_t> matrixSizes = { 64, 128, 256, 512, 1024, 2048 };
+    vector<size_t> matrixSizes = { 128, 256, 500, 1000, 1500, 2000, 2500 };
     unsigned long long randomSeed = 2026;
 };
 
-const vector<size_t> DEFAULT_MATRIX_SIZES = { 64, 128, 256, 512, 1024, 2048 };
+const vector<size_t> DEFAULT_MATRIX_SIZES = { 128, 256, 500, 1000, 1500, 2000, 2500 };
 const vector<int> PROCESS_COUNTS = { 1, 2, 4, 8, 16 };
 const int WARM_UP_RUNS = 1;
 const int BENCHMARK_RUNS = 10;
@@ -72,7 +72,12 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
     cout << "\n" << string(55, '=') << '\n';
     cout << "BENCHMARK DETAILS\n";
     cout << string(55, '=') << '\n';
-    printDetail("1. Matrix Sizes", "64, 128, 256, 512, 1024, 2048");
+    ostringstream matrixSizes;
+    for (size_t index = 0; index < settings.matrixSizes.size(); index++) {
+        if (index > 0) matrixSizes << ", ";
+        matrixSizes << settings.matrixSizes[index];
+    }
+    printDetail("1. Matrix Sizes", matrixSizes.str());
     printDetail("2. Random Seed", "2026");
     printDetail("3. Random Range", "-10 to +10");
     printDetail("4. Warm-up Runs", to_string(WARM_UP_RUNS));

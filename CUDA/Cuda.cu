@@ -175,9 +175,26 @@ __global__ void eliminateRowsKernel(
         //Obtain the elimination factor for the assigned row.
         double factor = augmented[rowIndex + pivotColumn];
 
-        //Eliminate the pivot-column element.
-        augmented[rowIndex + col] -=
-            factor * augmented[pivotColumn * totalColumns + col];
+        //Keep the pivot-column value unchanged during elimination.
+        //It is cleared by a separate kernel after all row updates finish.
+        if (col != pivotColumn) {
+            augmented[rowIndex + col] -=
+                factor * augmented[pivotColumn * totalColumns + col];
+        }
+    }
+}
+
+//CUDA Kernel 5: Clear the Eliminated Pivot Column
+//Launched after the elimination kernel in the same stream.
+//This avoids racing with threads that still need to read the row factor.
+__global__ void clearPivotColumnKernel(
+    double* augmented,
+    int size,
+    int pivotColumn
+) {
+    int row = blockIdx.x * blockDim.x + threadIdx.x;
+    if (row < size && row != pivotColumn) {
+        augmented[row * (2 * size) + pivotColumn] = 0.0;
     }
 }
 
@@ -440,6 +457,22 @@ CudaInversionResult invertMatrixCUDA(const Matrix& original) {
             checkCuda(
                 cudaGetLastError(),
                 "Elimination kernel launch failed"
+            );
+
+            //Clear the pivot column only after every elimination thread
+            //has finished reading its original row factor.
+            const int rowBlocks =
+                (size + THREADS_PER_BLOCK - 1) / THREADS_PER_BLOCK;
+
+            clearPivotColumnKernel << <rowBlocks, THREADS_PER_BLOCK >> > (
+                deviceAugmented,
+                size,
+                pivot
+            );
+
+            checkCuda(
+                cudaGetLastError(),
+                "Pivot-column clearing kernel launch failed"
             );
         }
 
