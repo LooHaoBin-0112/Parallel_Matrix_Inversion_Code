@@ -201,7 +201,7 @@ int main(int argc, char* argv[]) {
             "Threads", "Mean Time (ms)", "Std Dev (ms)",
             "Max Abs Res", "Rel Res", "Status"
         };
-        const vector<size_t> columnWidths = { 7, 16, 14, 13, 10, 8 };
+        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
         printBenchmarkTableHeader(tableHeaders, columnWidths);
 
         for (int threadCount : THREAD_COUNTS) {

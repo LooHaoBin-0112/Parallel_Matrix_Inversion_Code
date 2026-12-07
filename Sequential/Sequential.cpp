@@ -241,7 +241,7 @@ int main(int argc, char* argv[]) {
             "Mode", "Mean Time (ms)", "Std Dev (ms)",
             "Max Abs Res", "Rel Res", "Status"
         };
-        const vector<size_t> columnWidths = { 12, 16, 14, 13, 10, 8 };
+        const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
 
         ostringstream meanTime;
         ostringstream standardDeviation;

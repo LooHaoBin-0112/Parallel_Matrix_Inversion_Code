@@ -695,24 +695,20 @@ int main(int argc, char* argv[]) {
             const BenchmarkResult endToEndStatistics = calculateStatistics(endToEndTimes);
 
             ostringstream meanKernelTime, meanEndToEndTime, endToEndDeviation, maxResidual, relativeResidual;
-            meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean;
-            meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean;
-            endToEndDeviation << fixed << setprecision(4) << endToEndStatistics.standardDeviation;
-            maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
-            relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
+            meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean << " ms";
+            meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean << " ms";
+            endToEndDeviation << fixed << setprecision(4) << endToEndStatistics.standardDeviation << " ms";
+            maxResidual << fixed << setprecision(4) << verification.maxAbsoluteError;
+            relativeResidual << fixed << setprecision(4) << verification.relativeResidual;
 
-            printBenchmarkSectionTitle(2);
-            const vector<string> tableHeaders = {
-                "Threads/Block", "Mean Pipeline (ms)", "Mean End-to-End (ms)",
-                "Std Dev (ms)", "Max Abs Res", "Rel Res", "Status"
-            };
-            const vector<size_t> columnWidths = { 14, 19, 21, 14, 13, 10, 8 };
-            printBenchmarkTableHeader(tableHeaders, columnWidths);
-            printBenchmarkTableRow({
-                to_string(THREADS_PER_BLOCK), meanKernelTime.str(),
-                meanEndToEndTime.str(), endToEndDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), status
-            }, columnWidths);
+            printAlignedResult("Matrix Size", "2 x 2");
+            printAlignedResult("Threads Per Block", to_string(THREADS_PER_BLOCK));
+            printAlignedResult("Mean Device Execution Pipeline", meanKernelTime.str());
+            printAlignedResult("Mean End-to-End Time", meanEndToEndTime.str());
+            printAlignedResult("End-to-End Standard Deviation", endToEndDeviation.str());
+            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+            printAlignedResult("Relative Residual", relativeResidual.str());
+            printAlignedResult("Verification", status);
             return status == "PASS" ? 0 : 1;
         }
 
@@ -890,9 +886,9 @@ int main(int argc, char* argv[]) {
 
             meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean;
             meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean;
-            endToEndDeviation << fixed << setprecision(4)
+            endToEndDeviation << scientific << setprecision(4)
                               << endToEndStatistics.standardDeviation;
-            maxResidualFormatted << scientific << setprecision(2)
+            maxResidualFormatted << scientific << setprecision(4)
                                  << verification.maxAbsoluteError;
             relativeResidualFormatted << scientific << setprecision(2)
                                       << verification.relativeResidual;
