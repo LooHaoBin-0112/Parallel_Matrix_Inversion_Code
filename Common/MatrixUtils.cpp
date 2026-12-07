@@ -1,4 +1,3 @@
-
 #include "MatrixUtils.h"
 
 #include <algorithm>
