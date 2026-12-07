@@ -138,8 +138,6 @@ int main(int argc, char* argv[]) {
     cout << "Random Seed: " << settings.randomSeed << "\n";
     cout << string(55, '=') << "\n\n";
 
-    filesystem::create_directories("Results");
-
     //Disable dynamic adjustment for consistent thread counts.
     omp_set_dynamic(0);
 
@@ -158,6 +156,8 @@ int main(int argc, char* argv[]) {
         printAlignedResult("OpenMP 2x2 Verification", passed ? "PASS" : "FAIL");
         return passed ? 0 : 1;
     }
+
+    filesystem::create_directories("Results");
 
     //Reset the CSV file and write its header.
     writeCsvHeader(OUTPUT_FILE);
