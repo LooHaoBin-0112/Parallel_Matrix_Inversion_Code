@@ -56,6 +56,8 @@ bool isFiniteMatrix(const Matrix& matrix);
 
 bool isValidPivot(double pivotValue);
 
+bool invertMatrixReference(const Matrix& original, Matrix& inverse);
+
 VerificationResult verifySequentialInverse(
     const Matrix& original,
     const Matrix& candidate
