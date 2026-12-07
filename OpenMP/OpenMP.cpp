@@ -112,7 +112,7 @@ int runScheduleComparison(size_t matrixSize, int threadCount) {
 
     csv << "Matrix Size,Augmented Rows,Augmented Columns,Threads,Schedule,Iteration,"
         << "Execution Time (ms),Mean Time (ms),Std Dev (ms),Max Absolute Residual,"
-        << "Relative Residual,Verification\n";
+        << "Relative Residual,Maximum Reference Error,Verification\n";
 
     const Matrix original = generateMatrix(matrixSize, 2026);
     Matrix reference(matrixSize, matrixSize);
@@ -171,7 +171,8 @@ int runScheduleComparison(size_t matrixSize, int threadCount) {
                 << threadCount << ',' << item.first << ',' << (i + 1) << ','
                 << fixed << setprecision(10) << times[i] << ',' << stats.mean << ','
                 << stats.standardDeviation << ',' << verification.maxAbsoluteError << ','
-                << verification.relativeResidual << ',' << status << '\n';
+                << verification.relativeResidual << ',' << verification.maxReferenceError
+                << ',' << status << '\n';
     }
     printAlignedResult("Verification", overallSuccess ? "PASS" : "FAIL");
     printAlignedResult("CSV Output", output);
