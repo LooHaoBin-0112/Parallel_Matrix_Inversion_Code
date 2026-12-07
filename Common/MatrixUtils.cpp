@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <iomanip>
+#include <iostream>
 #include <random>
 #include <stdexcept>
 
@@ -57,6 +59,27 @@ Matrix generateMatrix(size_t size, uint32_t seed) {
     return matrix;
 }
 
+
+//Full Matrix Display
+//Prints every element for small correctness tests; large benchmarks use previews.
+void printMatrixFull(const Matrix& matrix, const std::string& title) {
+    if (matrix.rows == 0 || matrix.cols == 0 ||
+        matrix.data.size() != matrix.rows * matrix.cols) {
+        std::cout << title << ": <invalid or empty matrix>\n";
+        return;
+    }
+    const auto previousFlags = std::cout.flags();
+    const auto previousPrecision = std::cout.precision();
+    std::cout << title << " (" << matrix.rows << " x " << matrix.cols << "):\n";
+    std::cout << std::scientific << std::setprecision(8);
+    for (size_t row = 0; row < matrix.rows; row++) {
+        for (size_t col = 0; col < matrix.cols; col++)
+            std::cout << std::setw(17) << matrix(row, col);
+        std::cout << '\n';
+    }
+    std::cout.flags(previousFlags);
+    std::cout.precision(previousPrecision);
+}
 
 
 //Augmented Matrix Construction

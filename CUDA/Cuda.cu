@@ -725,6 +725,7 @@ int main(int argc, char* argv[]) {
 
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
             if (allRunsSuccessful) verification = verifySequentialInverse(original, finalInverse);
+            if (verification.passed) printMatrixFull(finalInverse, "Inverse Matrix (CUDA)");
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
             const BenchmarkResult kernelStatistics = calculateStatistics(kernelTimes);
             const BenchmarkResult endToEndStatistics = calculateStatistics(endToEndTimes);

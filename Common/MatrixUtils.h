@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 //Numerical Configuration
 //Shared by Sequential, OpenMP, MPI and CUDA.
@@ -24,6 +25,9 @@ struct VerificationResult {
 
 //Matrix Utility Function Declarations
 Matrix generateMatrix(size_t size, uint32_t seed);
+
+//Display every matrix element for the small correctness test.
+void printMatrixFull(const Matrix& matrix, const std::string& title);
 
 Matrix createIdentityMatrix(size_t size);
 

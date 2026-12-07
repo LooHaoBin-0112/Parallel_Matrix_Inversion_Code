@@ -225,6 +225,9 @@ int main(int argc, char* argv[]) {
             const BenchmarkResult benchmark = runBenchmark(inversionTask);
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
             if (allRunsSuccessful) verification = verifySequentialInverse(original, inverse);
+            if (threadCount == THREAD_COUNTS.front() && verification.passed) {
+                printMatrixFull(inverse, "Inverse Matrix (OpenMP)");
+            }
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
 
             ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;

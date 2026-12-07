@@ -489,6 +489,7 @@ int main(int argc, char* argv[]){
         if (rank == 0) {
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
             if (allRunsSuccessful) verification = verifySequentialInverse(original, inverse);
+            if (verification.passed) printMatrixFull(inverse, "Inverse Matrix (MPI)");
             const BenchmarkResult benchmark = calculateStatistics(runTimes);
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
             ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
