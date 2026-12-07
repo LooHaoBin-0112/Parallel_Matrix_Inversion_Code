@@ -233,24 +233,30 @@ int main(int argc, char* argv[]) {
         );
 
         //Display Benchmark Results
+        const vector<string> tableHeaders = {
+            "Algorithm", "Mean Time (ms)", "Std Dev (ms)",
+            "Max Abs Res", "Rel Res", "Status"
+        };
+        const vector<size_t> columnWidths = { 12, 16, 14, 13, 10, 8 };
+
         ostringstream meanTime;
         ostringstream standardDeviation;
         ostringstream maxResidual;
         ostringstream relativeResidual;
 
-        meanTime << fixed << setprecision(4) << benchmark.mean << " ms";
-        standardDeviation << fixed << setprecision(4)
-                          << benchmark.standardDeviation << " ms";
-        maxResidual << fixed << setprecision(4)
+        meanTime << fixed << setprecision(4) << benchmark.mean;
+        standardDeviation << scientific << setprecision(4)
+                          << benchmark.standardDeviation;
+        maxResidual << scientific << setprecision(4)
                     << verification.maxAbsoluteError;
-        relativeResidual << fixed << setprecision(4)
+        relativeResidual << scientific << setprecision(2)
                          << verification.relativeResidual;
 
-        printAlignedResult("Mean Execution Time", meanTime.str());
-        printAlignedResult("Standard Deviation", standardDeviation.str());
-        printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-        printAlignedResult("Relative Residual", relativeResidual.str());
-        printAlignedResult("Verification", status);
+        printBenchmarkTableHeader(tableHeaders, columnWidths);
+        printBenchmarkTableRow({
+            "Sequential", meanTime.str(), standardDeviation.str(),
+            maxResidual.str(), relativeResidual.str(), status
+        }, columnWidths);
     }
 
     //Final Summary

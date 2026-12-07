@@ -874,28 +874,33 @@ int main(int argc, char* argv[]) {
 
             //Benchmark Summary
             //Display performance and correctness information.
-            cout << '\n';
+            const vector<string> tableHeaders = {
+                "Threads/Block", "Mean Pipeline (ms)", "Mean End-to-End (ms)",
+                "Std Dev (ms)", "Max Abs Res", "Rel Res", "Status"
+            };
+            const vector<size_t> columnWidths = { 14, 19, 21, 14, 13, 10, 8 };
+
             ostringstream meanKernelTime;
             ostringstream meanEndToEndTime;
             ostringstream endToEndDeviation;
+            ostringstream maxResidual;
+            ostringstream relativeResidual;
 
-            meanKernelTime << fixed << setprecision(4)
-                           << kernelStatistics.mean << " ms";
-            meanEndToEndTime << fixed << setprecision(4)
-                             << endToEndStatistics.mean << " ms";
-            endToEndDeviation << fixed << setprecision(4)
-                              << endToEndStatistics.standardDeviation << " ms";
+            meanKernelTime << fixed << setprecision(4) << kernelStatistics.mean;
+            meanEndToEndTime << fixed << setprecision(4) << endToEndStatistics.mean;
+            endToEndDeviation << scientific << setprecision(4)
+                              << endToEndStatistics.standardDeviation;
+            maxResidual << scientific << setprecision(4)
+                        << verification.maxAbsoluteError;
+            relativeResidual << scientific << setprecision(2)
+                             << verification.relativeResidual;
 
-            printAlignedResult("Matrix Size",
-                to_string(matrixSize) + " x " + to_string(matrixSize));
-            printAlignedResult("Implementation", "CUDA");
-            printAlignedResult("Threads Per Block", to_string(THREADS_PER_BLOCK));
-            printAlignedResult("Mean Device Execution Pipeline", meanKernelTime.str());
-            printAlignedResult("Mean End-to-End Time", meanEndToEndTime.str());
-            printAlignedResult("End-to-End Standard Deviation", endToEndDeviation.str());
-            printAlignedResult("Verification", verificationStatus);
-
-            cout << "Moving to next matrix size...\n";
+            printBenchmarkTableHeader(tableHeaders, columnWidths);
+            printBenchmarkTableRow({
+                to_string(THREADS_PER_BLOCK), meanKernelTime.str(),
+                meanEndToEndTime.str(), endToEndDeviation.str(),
+                maxResidual.str(), relativeResidual.str(), verificationStatus
+            }, columnWidths);
         }
 
         //Final Benchmark Result
