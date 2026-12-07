@@ -94,10 +94,17 @@ inline std::vector<Record> readRecords(
         "Mean (ms)", "Standard Deviation (ms)", "Verification Status",
         "Maximum Absolute Residual", "Relative Residual"
     };
+    // Accept the earlier CUDA header spelling for backward compatibility.
+    // New benchmark files use the shared "Maximum Absolute Residual" name.
+    if (columns.find("Maximum Absolute Residual") == columns.end() &&
+        columns.find("Maximum Absolute Error") != columns.end()) {
+        columns["Maximum Absolute Residual"] = columns["Maximum Absolute Error"];
+    }
+
     for (const auto& name : required) {
         if (columns.find(name) == columns.end()) {
             std::cerr << "CSV schema error in " << path.string()
-                      << ": missing column '" << name << "'.\n";
+                      << ": missing column '" << name << "'.\\n";
             return {};
         }
     }
