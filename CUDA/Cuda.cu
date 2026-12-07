@@ -669,6 +669,20 @@ int main(int argc, char* argv[]) {
             << deviceProperties.totalGlobalMem / (1024 * 1024)
             << " MB\n";
 
+        if (settings.testingOnly) {
+            const Matrix original = generateMatrix(2, settings.randomSeed);
+            const CudaInversionResult testResult = invertMatrixCUDA(original);
+            VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+
+            if (testResult.success) {
+                verification = verifySequentialInverse(original, testResult.inverse);
+            }
+
+            const bool passed = testResult.success && verification.passed;
+            printAlignedResult("CUDA 2x2 Verification", passed ? "PASS" : "FAIL");
+            return passed ? 0 : 1;
+        }
+
         cout << "Random Seed: " << settings.randomSeed << "\n";
         cout << "Matrix Sizes: ";
 
