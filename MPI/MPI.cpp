@@ -495,22 +495,23 @@ int main(int argc, char* argv[]){
             if (verification.passed) printMatrixFull(inverse, "Inverse Matrix (MPI)");
             const BenchmarkResult benchmark = calculateStatistics(runTimes);
             const string status = (allRunsSuccessful && verification.passed) ? "PASS" : "FAIL";
-            ostringstream meanTime, standardDeviation, maxResidual, relativeResidual;
+            ostringstream meanTime, standardDeviation, maxResidual, relativeResidual, maxReferenceResidual;
             meanTime << fixed << setprecision(4) << benchmark.mean;
             standardDeviation << fixed << setprecision(4) << benchmark.standardDeviation;
             maxResidual << scientific << setprecision(2) << verification.maxAbsoluteError;
             relativeResidual << scientific << setprecision(2) << verification.relativeResidual;
+            maxReferenceResidual << scientific << setprecision(2) << verification.maxReferenceError;
 
             printBenchmarkSectionTitle(2);
             const vector<string> tableHeaders = {
                 "Processes", "Mean Time (ms)", "Std Dev (ms)",
-                "Max Abs Res", "Rel Res", "Status"
+                "Max Abs Res", "Rel Res", "Max Ref Error", "Status"
             };
-            const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 8 };
+            const vector<size_t> columnWidths = { 10, 16, 14, 13, 10, 15, 8 };
             printBenchmarkTableHeader(tableHeaders, columnWidths);
             printBenchmarkTableRow({
                 to_string(processCount), meanTime.str(), standardDeviation.str(),
-                maxResidual.str(), relativeResidual.str(), status
+                maxResidual.str(), relativeResidual.str(), maxReferenceResidual.str(), status
             }, columnWidths);
             printBenchmarkSectionEnd();
             testPassed = status == "PASS" ? 1 : 0;
