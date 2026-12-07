@@ -743,9 +743,7 @@ int main(int argc, char* argv[]) {
 
             //Warm-up Execution
             //Runs before formal performance measurements.
-            cout << "Starting warm-up...\n";
-
-            bool warmupSuccess = true;
+bool warmupSuccess = true;
 
             for (int warmup = 0; warmup < WARM_UP_RUNS; warmup++) {
                 CudaInversionResult warmupResult =
@@ -763,9 +761,7 @@ int main(int argc, char* argv[]) {
                 continue;
             }
 
-            cout << "Warm-up completed.\n";
-
-            //Formal Benchmark
+//Formal Benchmark
             //Stores individual timing measurements.
             vector<double> kernelTimes;
             vector<double> endToEndTimes;
@@ -777,17 +773,12 @@ int main(int argc, char* argv[]) {
             bool inversionSuccess = true;
 
             for (int run = 1; run <= BENCHMARK_RUNS; run++) {
-                cout << "Run " << run << "/"
-                    << BENCHMARK_RUNS << "...\n";
-
-                CudaInversionResult runResult =
+CudaInversionResult runResult =
                     invertMatrixCUDA(original);
 
                 if (!runResult.success) {
-                    cout << "CUDA inversion failed on Run "
-                        << run << ".\n";
-
-                    inversionSuccess = false;
+                    cerr << "CUDA inversion failed on Run " << run << ".\\n";
+inversionSuccess = false;
                     overallSuccess = false;
                     break;
                 }
@@ -797,17 +788,7 @@ int main(int argc, char* argv[]) {
 
                 finalInverse = runResult.inverse;
 
-                ostringstream kernelTime;
-                ostringstream endToEndTime;
-
-                kernelTime << fixed << setprecision(4)
-                           << runResult.kernelTime << " ms";
-                endToEndTime << fixed << setprecision(4)
-                             << runResult.endToEndTime << " ms";
-
-                printAlignedResult("Device Execution Pipeline", kernelTime.str());
-                printAlignedResult("End-to-End Time", endToEndTime.str());
-            }
+}
 
             if (!inversionSuccess) {
                 continue;
@@ -815,9 +796,7 @@ int main(int argc, char* argv[]) {
 
             //Correctness Verification
             //Uses the shared numerical validation criteria.
-            cout << "Starting verification...\n";
-
-            VerificationResult verification =
+VerificationResult verification =
                 verifySequentialInverse(original, finalInverse);
 
             string verificationStatus =
@@ -827,9 +806,7 @@ int main(int argc, char* argv[]) {
                 overallSuccess = false;
             }
 
-            cout << "Verification completed.\n";
-
-            ostringstream maxResidual;
+ostringstream maxResidual;
             ostringstream relativeResidual;
 
             maxResidual << fixed << setprecision(4)
@@ -837,11 +814,7 @@ int main(int argc, char* argv[]) {
             relativeResidual << fixed << setprecision(4)
                              << verification.relativeResidual;
 
-            printAlignedResult("Verification", verificationStatus);
-            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
-            printAlignedResult("Relative Residual", relativeResidual.str());
-
-            //Benchmark Statistics
+//Benchmark Statistics
             //Calculate mean and sample standard deviation.
             BenchmarkResult kernelStatistics =
                 calculateStatistics(kernelTimes);
@@ -875,14 +848,7 @@ int main(int argc, char* argv[]) {
                 verification.relativeResidual
             );
 
-            //Benchmark Summary
-            //Display performance and correctness information.
-            const vector<string> tableHeaders = {
-                "Threads/Block", "Mean Pipeline (ms)", "Mean End-to-End (ms)",
-                "Std Dev (ms)", "Max Abs Res", "Rel Res", "Status"
-            };
-            const vector<size_t> columnWidths = { 14, 19, 21, 14, 13, 10, 8 };
-
+            //Display all timing runs and summary metrics in one table.
             ostringstream meanKernelTime;
             ostringstream meanEndToEndTime;
             ostringstream endToEndDeviation;
@@ -898,12 +864,20 @@ int main(int argc, char* argv[]) {
             relativeResidualFormatted << scientific << setprecision(2)
                                       << verification.relativeResidual;
 
-            printBenchmarkTableHeader(tableHeaders, columnWidths);
-            printBenchmarkTableRow({
-                to_string(THREADS_PER_BLOCK), meanKernelTime.str(),
-                meanEndToEndTime.str(), endToEndDeviation.str(),
-                maxResidualFormatted.str(), relativeResidualFormatted.str(), verificationStatus
-            }, columnWidths);
+            printBenchmarkRunTable(
+                {
+                    { "Device Execution Pipeline (ms)", kernelTimes },
+                    { "End-to-End Time (ms)", endToEndTimes }
+                },
+                {
+                    { "Mean Pipeline (ms)", meanKernelTime.str() },
+                    { "Mean End-to-End (ms)", meanEndToEndTime.str() },
+                    { "Std Dev (ms)", endToEndDeviation.str() },
+                    { "Max Abs Res", maxResidualFormatted.str() },
+                    { "Rel Res", relativeResidualFormatted.str() },
+                    { "Verification", verificationStatus }
+                }
+            );
             printBenchmarkSectionEnd();
         }
 
