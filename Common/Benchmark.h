@@ -156,7 +156,8 @@ inline void appendCsvRun(
         << ",,"
         << verificationStatus << ","
         << maxAbsoluteError << ","
-        << relativeResidual << "\n";
+        << relativeResidual << ","
+        << maxReferenceError << "\n";
 
     if (!outputFile) {
         throw std::runtime_error(
@@ -177,7 +178,8 @@ inline void appendCsvSummary(
     double standardDeviation,
     const std::string& verificationStatus,
     double maxAbsoluteError,
-    double relativeResidual
+    double relativeResidual,
+    double maxReferenceError = 0.0
 ) {
     std::ofstream outputFile(fileName, std::ios::app);
 
