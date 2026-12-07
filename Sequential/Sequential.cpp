@@ -129,8 +129,7 @@ int main(int argc, char* argv[]) {
         }
     cout << string(55, '=') << '\n';
     cout << "Sequential Matrix Inversion\n";
-    cout << "Random Seed: " << settings.randomSeed << "\n";
-    cout << string(55, '=') << "\n\n";
+    cout << string(55, '=') << '\n';
 
     if (settings.testingOnly) {
         const Matrix original = generateMatrix(2, settings.randomSeed);
@@ -161,6 +160,7 @@ int main(int argc, char* argv[]) {
             "Sequential", meanTime.str(), standardDeviation.str(),
             maxResidual.str(), relativeResidual.str(), status
         }, columnWidths);
+        printBenchmarkSectionEnd();
         return status == "PASS" ? 0 : 1;
     }
 
@@ -261,6 +261,7 @@ int main(int argc, char* argv[]) {
             "Sequential", meanTime.str(), standardDeviation.str(),
             maxResidual.str(), relativeResidual.str(), status
         }, columnWidths);
+        printBenchmarkSectionEnd();
     }
 
     //Final Summary
