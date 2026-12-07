@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -202,6 +203,16 @@ inline void appendCsvSummary(
             "Failed to write benchmark summary."
         );
     }
+}
+
+ 
+//Display a result with aligned labels, colons and values.
+inline void printAlignedResult(
+    const std::string& label,
+    const std::string& value
+) {
+    std::cout << std::left << std::setw(29) << label
+              << ":  " << value << '\n';
 }
 
 #endif
