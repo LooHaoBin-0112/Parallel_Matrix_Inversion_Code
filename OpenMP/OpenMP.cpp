@@ -322,7 +322,8 @@ int main(int argc, char* argv[]) {
                 benchmark.standardDeviation,
                 status,
                 verification.maxAbsoluteError,
-                verification.relativeResidual
+                verification.relativeResidual,
+                verification.maxReferenceError
             );
 
             //Display run measurements and summary metrics for this thread count.
@@ -330,6 +331,7 @@ int main(int argc, char* argv[]) {
             ostringstream standardDeviation;
             ostringstream maxResidual;
             ostringstream relativeResidual;
+            ostringstream maxReferenceError;
 
             meanTime << fixed << setprecision(4) << benchmark.mean;
             standardDeviation << fixed << setprecision(4)
@@ -338,6 +340,8 @@ int main(int argc, char* argv[]) {
                         << verification.maxAbsoluteError;
             relativeResidual << scientific << setprecision(2)
                              << verification.relativeResidual;
+            maxReferenceError << scientific << setprecision(2)
+                              << verification.maxReferenceError;
 
             printBenchmarkRunTable(
                 { { "Time (ms)", benchmark.runTimes } },
@@ -347,6 +351,7 @@ int main(int argc, char* argv[]) {
                     { "Std Dev (ms)", standardDeviation.str() },
                     { "Max Abs Res", maxResidual.str() },
                     { "Rel Res", relativeResidual.str() },
+                    { "Max Reference Error", maxReferenceError.str() },
                     { "Verification", status }
                 }
             );
