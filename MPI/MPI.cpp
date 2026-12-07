@@ -462,6 +462,51 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
+    if (settings.testingOnly) {
+        const int testMatrixSize = 2;
+        vector<int> testRowCounts;
+        vector<int> testRowDisplacements;
+        calculateRowDistribution(
+            testMatrixSize,
+            processCount,
+            testRowCounts,
+            testRowDisplacements
+        );
+
+        Matrix original(0, 0);
+        Matrix inverse(0, 0);
+        if (rank == 0) {
+            original = generateMatrix(2, settings.randomSeed);
+            inverse = Matrix(2, 2);
+        }
+
+        double testElapsedTime = 0.0;
+        const bool inversionSuccess = runMPIIteration(
+            original,
+            inverse,
+            testMatrixSize,
+            rank,
+            processCount,
+            testRowCounts,
+            testRowDisplacements,
+            testElapsedTime
+        );
+
+        int testPassed = 0;
+        if (rank == 0) {
+            VerificationResult verification{ false, 0.0, 0.0, 0.0 };
+            if (inversionSuccess) {
+                verification = verifySequentialInverse(original, inverse);
+            }
+            testPassed = inversionSuccess && verification.passed ? 1 : 0;
+            printLine(string("MPI 2x2 Verification: ") + (testPassed ? "PASS" : "FAIL"));
+        }
+
+        MPI_Bcast(&testPassed, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Finalize();
+        return testPassed ? 0 : 1;
+    }
+
     if (rank == 0) {
         initializeCsv(OUTPUT_FILE);
 
