@@ -3,6 +3,7 @@
 #include <vector>
 #include <filesystem>
 #include <cstdlib>
+#include <cstdio>
 #include <iomanip>
 #include <sstream>
 #include <limits>
@@ -71,38 +72,12 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
     cout << "\n" << string(55, '=') << '\n';
     cout << "BENCHMARK DETAILS\n";
     cout << string(55, '=') << '\n';
-    printDetail("Matrix Sizes", "64, 128, 256, 512, 1024, 2048");
-    printDetail("Random Seed", "2026");
-    printDetail("Random Range", "-10 to +10");
-    printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
-    printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
-    printDetail("Numerical Precision", "Double");
-    cout << string(55, '=') << '\n';
-}
-
-
-//Display the active benchmark settings.
-void displayBenchmarkSettings(const BenchmarkSettings& settings) {
-    ostringstream sizes;
-    for (size_t index = 0; index < settings.matrixSizes.size(); index++) {
-        if (index > 0) sizes << ", ";
-        sizes << settings.matrixSizes[index];
-    }
-
-    cout << "\n" << string(55, '=') << '\n';
-    cout << "BENCHMARK SETTINGS\n";
-    cout << string(55, '=') << '\n';
-    printDetail("Matrix Sizes", sizes.str());
-    printDetail("Random Seed", to_string(settings.randomSeed));
-    printDetail("Off-diagonal Range", "-10.0 to 10.0");
-    printDetail("Diagonal Values", "Row Sum of Absolute Values + 1");
-    printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
-    printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
-    printDetail("Pivot Threshold", formatScientific(PIVOT_THRESHOLD));
-    printDetail("Maximum Error", formatScientific(MAX_ERROR_THRESHOLD));
-    printDetail("Residual Threshold", formatScientific(RESIDUAL_THRESHOLD));
-    printDetail("Precision", "double");
-    printDetail("Algorithm", "Gauss-Jordan with Partial Pivoting");
+    printDetail("1. Matrix Sizes", "64, 128, 256, 512, 1024, 2048");
+    printDetail("2. Random Seed", "2026");
+    printDetail("3. Random Range", "-10 to +10");
+    printDetail("4. Warm-up Runs", to_string(WARM_UP_RUNS));
+    printDetail("5. Benchmark Runs", to_string(BENCHMARK_RUNS));
+    printDetail("6. Numerical Precision", "Double");
     cout << string(55, '=') << '\n';
 }
 
@@ -110,11 +85,18 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
 //Build the same command-line settings for every implementation.
 string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOnly = false) {
     ostringstream arguments;
-    arguments << settings.randomSeed << " " << settings.matrixSizes.size();
+    arguments << settings.randomSeed << " ";
+
+    if (testingOnly) {
+        //Run the normal benchmark flow for one 2x2 matrix.
+        arguments << "1 2 --test-only";
+        return arguments.str();
+    }
+
+    arguments << settings.matrixSizes.size();
     for (size_t matrixSize : settings.matrixSizes) {
         arguments << " " << matrixSize;
     }
-    if (testingOnly) arguments << " --test-only";
     return arguments.str();
 }
 
@@ -142,12 +124,13 @@ void displayTestingMatrix(unsigned int seed) {
     cout << "\n" << string(55, '=') << '\n';
     cout << "2x2 MATRIX TESTING\n";
     cout << string(55, '=') << '\n';
-    cout << "Random Seed : " << seed << '\n';
-    cout << "Random Range: -10 to +10 (off-diagonal values)\n";
-    cout << "Generated Matrix A:\n";
+    printDetail("Random Seed", to_string(seed));
+    printDetail("Random Range", "-10 to +10");
+    printDetail("Generated Matrix A", "");
     cout << fixed << setprecision(4);
     for (size_t row = 0; row < 2; row++) {
-        cout << setw(12) << values[row][0]
+        cout << string(32, ' ')
+             << setw(12) << values[row][0]
              << setw(12) << values[row][1] << '\n';
     }
     cout.flags(previousFlags);
@@ -156,27 +139,79 @@ void displayTestingMatrix(unsigned int seed) {
 }
 
 
-//Run a single implementation in correctness-testing mode.
-int runTestProgram(const fs::path& executable, const string& arguments, const string& label) {
-    cout << "\nTesting " << label << "...\n";
-    const int result = runProgram(executable, arguments);
-    printAlignedResult(label, result == 0 ? "PASS" : "FAIL");
+//Run a benchmark executable.
+int runProgram(const fs::path& executable, const string& arguments);
+
+
+//Run a correctness test and normalize its verification output.
+int runCapturedTest(const string& command) {
+    FILE* process = _popen((command + " 2>&1").c_str(), "r");
+    if (process == nullptr) {
+        cerr << "Unable to start the test process.\n";
+        return 1;
+    }
+
+    char buffer[4096];
+    while (fgets(buffer, sizeof(buffer), process) != nullptr) {
+        string line(buffer);
+        while (!line.empty() && (line.back() == '\n' || line.back() == '\r')) {
+            line.pop_back();
+        }
+
+        //Remove repeated configuration and machine-specific details.
+        const size_t firstText = line.find_first_not_of(" \t");
+        const string trimmedLine = firstText == string::npos ? "" : line.substr(firstText);
+
+        if (trimmedLine.rfind("Random Seed:", 0) == 0 ||
+            trimmedLine.rfind("Random seed:", 0) == 0 ||
+            trimmedLine.rfind("GPU:", 0) == 0 ||
+            trimmedLine.rfind("Compute Capability:", 0) == 0 ||
+            trimmedLine.rfind("Multiprocessors:", 0) == 0 ||
+            trimmedLine.rfind("Global Memory:", 0) == 0) {
+            continue;
+        }
+
+        //The shared matrix is already displayed once above all modules.
+        static int matrixRowsToSkip = 0;
+        if (trimmedLine == "Input Matrix:") {
+            matrixRowsToSkip = 2;
+            continue;
+        }
+        if (matrixRowsToSkip > 0) {
+            --matrixRowsToSkip;
+            continue;
+        }
+
+        cout << line << '\n';
+    }
+
+    const int result = _pclose(process);
+    cout << '\n';
     return result;
+}
+
+
+//Run a single implementation in correctness-testing mode.
+int runTestProgram(const fs::path& executable, const string& arguments) {
+    if (!fs::exists(executable)) {
+        cerr << "Executable not found: " << executable.string() << '\n';
+        return 1;
+    }
+
+    const string command = "\"" + executable.string() + "\" " + arguments;
+    return runCapturedTest(command);
 }
 
 
 //Run MPI correctness testing with two processes; do not run benchmark process counts.
 int runMPITest(const fs::path& executable, const string& arguments) {
     if (!fs::exists(executable)) {
-        cerr << "\nMPI executable not found: " << executable.string() << '\n';
+        cerr << "MPI executable not found: " << executable.string() << '\n';
         return 1;
     }
 
-    cout << "\nTesting MPI with 2 processes...\n";
     const string command = "mpiexec -n 2 \"" + executable.string() + "\" " + arguments;
-    const int result = system(command.c_str());
-    printAlignedResult("MPI", result == 0 ? "PASS" : "FAIL");
-    return result;
+    return runCapturedTest(command);
 }
 
 
@@ -295,13 +330,13 @@ int main() {
             displayTestingMatrix(static_cast<unsigned int>(settings.randomSeed));
 
             bool testPassed = true;
-            if (runTestProgram(outputDirectory / "Sequential.exe", testArguments, "Sequential") != 0) testPassed = false;
-            if (runTestProgram(outputDirectory / "OpenMP.exe", testArguments, "OpenMP") != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "Sequential.exe", testArguments) != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "OpenMP.exe", testArguments) != 0) testPassed = false;
             if (runMPITest(outputDirectory / "MPI.exe", testArguments) != 0) testPassed = false;
-            if (runTestProgram(outputDirectory / "CUDA.exe", testArguments, "CUDA") != 0) testPassed = false;
+            if (runTestProgram(outputDirectory / "CUDA.exe", testArguments) != 0) testPassed = false;
 
             cout << "\n" << string(55, '=') << '\n';
-            printAlignedResult("2x2 Matrix Testing", testPassed ? "ALL PASS" : "FAILED");
+            printDetail("2x2 Matrix Testing", testPassed ? "ALL PASS" : "FAILED");
             cout << string(55, '=') << '\n';
         }
         else if (choice == "7") {
