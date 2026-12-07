@@ -71,12 +71,12 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
     cout << "\n" << string(55, '=') << '\n';
     cout << "BENCHMARK DETAILS\n";
     cout << string(55, '=') << '\n';
-    printDetail("Matrix Sizes", "64, 128, 256, 512, 1024, 2048");
-    printDetail("Random Seed", "2026");
-    printDetail("Random Range", "-10 to +10");
-    printDetail("Warm-up Runs", to_string(WARM_UP_RUNS));
-    printDetail("Benchmark Runs", to_string(BENCHMARK_RUNS));
-    printDetail("Numerical Precision", "Double");
+    printDetail("1. Matrix Sizes", "64, 128, 256, 512, 1024, 2048");
+    printDetail("2. Random Seed", "2026");
+    printDetail("3. Random Range", "-10 to +10");
+    printDetail("4. Warm-up Runs", to_string(WARM_UP_RUNS));
+    printDetail("5. Benchmark Runs", to_string(BENCHMARK_RUNS));
+    printDetail("6. Numerical Precision", "Double");
     cout << string(55, '=') << '\n';
 }
 
@@ -84,11 +84,17 @@ void displayBenchmarkSettings(const BenchmarkSettings& settings) {
 //Build the same command-line settings for every implementation.
 string buildBenchmarkArguments(const BenchmarkSettings& settings, bool testingOnly = false) {
     ostringstream arguments;
-    arguments << settings.randomSeed << " " << settings.matrixSizes.size();
+    arguments << settings.randomSeed << " ";
+
+    if (testingOnly) {
+        arguments << "1 2 --test-only";
+        return arguments.str();
+    }
+
+    arguments << settings.matrixSizes.size();
     for (size_t matrixSize : settings.matrixSizes) {
         arguments << " " << matrixSize;
     }
-    if (testingOnly) arguments << " --test-only";
     return arguments.str();
 }
 
