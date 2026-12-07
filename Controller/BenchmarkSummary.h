@@ -104,7 +104,7 @@ inline std::vector<Record> readRecords(
     for (const auto& name : required) {
         if (columns.find(name) == columns.end()) {
             std::cerr << "CSV schema error in " << path.string()
-                      << ": missing column '" << name << "'.\\n";
+                      << ": missing column '" << name << "'.\n";
             return {};
         }
     }
