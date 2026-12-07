@@ -35,6 +35,23 @@ void initializeCsv(const string& fileName){
     if (!filesystem::exists(fileName) ||
         filesystem::file_size(fileName) == 0) {
         writeCsvHeader(fileName);
+        return;
+    }
+
+    //Upgrade an older CSV header while preserving historical rows.
+    //Rows without the new reference-error field are ignored by the summary reader.
+    ifstream inputFile(fileName);
+    string existingHeader;
+    getline(inputFile, existingHeader);
+    if (existingHeader.find("Maximum Reference Error") == string::npos) {
+        vector<string> historicalRows;
+        string line;
+        while (getline(inputFile, line)) historicalRows.push_back(line);
+        inputFile.close();
+
+        writeCsvHeader(fileName);
+        ofstream outputFile(fileName, ios::app);
+        for (const string& row : historicalRows) outputFile << row << '\\n';
     }
 }
 
