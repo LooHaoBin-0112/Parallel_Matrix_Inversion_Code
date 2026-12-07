@@ -12,13 +12,12 @@
 #include "Matrix.h"
 #include "MatrixUtils.h"
 #include "Benchmark.h"
+#include "BenchmarkConfig.h"
 
 using namespace std;
 
 //Benchmark Configuration
-const vector<size_t> MATRIX_SIZES = { 64, 128, 256, 512, 1024, 2048 };
 const vector<int> PROCESS_COUNTS = { 1, 2, 4, 8, 16 };
-const uint32_t RANDOM_SEED = 2026;
 const string OUTPUT_FILE = "Results/mpi.csv";
 
 
@@ -428,6 +427,15 @@ int main(int argc, char* argv[]){
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &processCount);
 
+    try {
+    BenchmarkSettings settings;
+    string configError;
+    if (!parseBenchmarkArguments(argc, argv, settings, configError)) {
+        if (rank == 0) cerr << "Invalid benchmark settings: " << configError << '\n';
+        MPI_Finalize();
+        return 1;
+    }
+
     if (rank == 0) {
         printLine(string(55, '='));
         printLine("MPI Matrix Inversion");
@@ -468,7 +476,7 @@ int main(int argc, char* argv[]){
     int completedMatrixCount = 0;
     bool overallSuccess = true;
 
-    for (size_t matrixSizeValue : MATRIX_SIZES) {
+    for (size_t matrixSizeValue : settings.matrixSizes) {
         if (matrixSizeValue > static_cast<size_t>(INT_MAX / 2)) {
             if (rank == 0) {
                 cerr << "Matrix size exceeds supported range.\n";
@@ -503,7 +511,8 @@ int main(int argc, char* argv[]){
         Matrix inverse(0, 0);
 
         if (rank == 0) {
-            original = generateMatrix(matrixSizeValue, RANDOM_SEED);
+            original = generateMatrix(matrixSizeValue, settings.randomSeed);
+            printMatrixPreview(original);
             inverse = Matrix(matrixSizeValue, matrixSizeValue);
         }
 
@@ -647,7 +656,7 @@ int main(int argc, char* argv[]){
             completedMatrixCount++;
 
             cout << "Completed matrix sizes: " << completedMatrixCount
-                 << " / " << MATRIX_SIZES.size() << "\n";
+                 << " / " << settings.matrixSizes.size() << "\n";
             cout << "Moving to next matrix size...\n";
             cout.flush();
         }
@@ -660,10 +669,10 @@ int main(int argc, char* argv[]){
         cout << "MPI BENCHMARK COMPLETED\n";
         cout << string(55, '=') << '\n';
         printAlignedResult("Completed Matrix Sizes", to_string(completedMatrixCount)
-            + " / " + to_string(MATRIX_SIZES.size()));
+            + " / " + to_string(settings.matrixSizes.size()));
         printAlignedResult("Processes", to_string(processCount));
         printAlignedResult("Formal Benchmark Runs",
-            to_string(MATRIX_SIZES.size() * BENCHMARK_RUNS));
+            to_string(settings.matrixSizes.size() * BENCHMARK_RUNS));
         printAlignedResult("Overall Verification",
             overallSuccess ? "PASS" : "FAIL");
         printAlignedResult("Results saved to", OUTPUT_FILE);
@@ -672,4 +681,13 @@ int main(int argc, char* argv[]){
 
     MPI_Finalize();
     return 0;
+    }
+    catch (const exception& error) {
+        if (rank == 0) {
+            cerr << "MPI benchmark error: " << error.what() << '\n';
+            cerr.flush();
+        }
+        MPI_Abort(MPI_COMM_WORLD, 1);
+        return 1;
+    }
 }

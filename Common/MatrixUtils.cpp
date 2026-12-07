@@ -31,7 +31,12 @@ Matrix generateMatrix(size_t size, uint32_t seed) {
     Matrix matrix(size, size);
 
     std::mt19937 generator(seed);
-    std::uniform_real_distribution<double> distribution(-1.0, 1.0);
+    constexpr double RANDOM_MIN = -10.0;
+    constexpr double RANDOM_MAX = 10.0;
+    if (RANDOM_MIN >= RANDOM_MAX) {
+        throw std::invalid_argument("Random range minimum must be less than maximum.");
+    }
+    std::uniform_real_distribution<double> distribution(RANDOM_MIN, RANDOM_MAX);
 
     for (size_t row = 0; row < size; row++) {
         double rowSum = 0.0;
