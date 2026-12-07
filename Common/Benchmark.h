@@ -232,7 +232,8 @@ inline void printBenchmarkSectionTitle(size_t matrixSize) {
 //Display all formal run measurements and summary metrics in one aligned table.
 inline void printBenchmarkRunTable(
     const std::vector<std::pair<std::string, std::vector<double>>>& runRows,
-    const std::vector<std::pair<std::string, std::string>>& summary
+    const std::vector<std::pair<std::string, std::string>>& summary,
+    bool includeMetricHeader = false
 ) {
     size_t metricWidth = 6;
     for (const auto& row : runRows) {
@@ -243,11 +244,15 @@ inline void printBenchmarkRunTable(
     const size_t runCount = runRows.empty() ? 0 : runRows.front().second.size();
 
     //Print run-number headings.
-    std::cout << std::left << std::setw(static_cast<int>(metricWidth)) << "Metric";
+    std::cout << std::left << std::setw(static_cast<int>(metricWidth))
+              << (includeMetricHeader ? "Metric" : "Run");
     for (size_t run = 0; run < runCount; run++) {
+        const std::string heading = includeMetricHeader
+            ? "Run " + std::to_string(run + 1)
+            : std::to_string(run + 1);
         std::cout << " | " << std::right
                   << std::setw(static_cast<int>(runWidth))
-                  << ("Run " + std::to_string(run + 1));
+                  << heading;
     }
     std::cout << '\n';
 
@@ -274,10 +279,22 @@ inline void printBenchmarkRunTable(
 
     //Print summary label/value pairs horizontally with calculated widths.
     if (!summary.empty()) {
+        size_t summaryLabelWidth = 0;
+        size_t summaryValueWidth = 0;
+
+        for (const auto& item : summary) {
+            summaryLabelWidth = std::max(summaryLabelWidth, item.first.size());
+            summaryValueWidth = std::max(summaryValueWidth, item.second.size());
+        }
+
         for (size_t i = 0; i < summary.size(); i++) {
             if (i > 0) std::cout << " | ";
-            std::cout << std::left << summary[i].first
-                      << " | " << std::right << summary[i].second;
+            std::cout << std::left
+                      << std::setw(static_cast<int>(summaryLabelWidth))
+                      << summary[i].first
+                      << " | " << std::right
+                      << std::setw(static_cast<int>(summaryValueWidth))
+                      << summary[i].second;
         }
         std::cout << '\n';
     }
