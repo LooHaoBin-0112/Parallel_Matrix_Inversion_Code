@@ -298,7 +298,6 @@ int main() {
         printMenuOption("[6]  2x2 Matrix Testing");
         cout << '\n';
         printMenuOption("[7]  Benchmark Settings");
-        printMenuOption("[8]  OpenMP Schedule Comparison (N=2000, 16 threads)");
         printMenuOption("[0]  Exit");
         cout << "\nEnter your choice: ";
 
@@ -346,11 +345,9 @@ int main() {
         else if (choice == "7") {
             displayBenchmarkSettings(settings);
         }
-        else if (choice == "8") {
-            runProgram(outputDirectory / "OpenMP.exe", "--schedule-benchmark 2000 16");
-        }
+
         else {
-            cout << "\nInvalid option. Please select 0 to 8.\n";
+            cout << "\nInvalid option. Please select 0 to 7.\n";
         }
 
         cout << "\nPress Enter to return to the main menu...";
