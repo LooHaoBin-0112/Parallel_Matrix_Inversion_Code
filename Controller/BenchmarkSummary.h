@@ -83,15 +83,18 @@ inline int generateAndDisplay(const std::filesystem::path& root) {
     std::cout<<std::string(190,'-')<<"\n";
     std::cout<<std::left<<std::setw(7)<<"N"<<std::setw(12)<<"Method"<<std::setw(9)<<"P"<<std::right
         <<std::setw(13)<<"Seq Mean"<<std::setw(11)<<"Seq SD"<<std::setw(13)<<"Mean"<<std::setw(11)<<"SD"
-        <<std::setw(11)<<"Speedup"<<std::setw(11)<<"Efficiency"<<std::setw(13)<<"GPU Pipe"
+        <<std::setw(11)<<"Speedup"<<std::setw(11)<<"Eff.(%)"<<std::setw(13)<<"GPU Pipe"
         <<std::setw(15)<<"Max Abs Res"<<std::setw(15)<<"Rel Residual"<<"  Status\n";
     std::cout<<std::string(190,'-')<<"\n";
     for(const auto&r:rows){
         std::cout<<std::left<<std::setw(7)<<r.n<<std::setw(12)<<r.method<<std::setw(9)<<(r.count==0?"-":std::to_string(r.count))
             <<std::right<<std::fixed<<std::setprecision(4)<<std::setw(13)<<r.ts<<std::setw(11)<<r.tsd
-            <<std::setw(13)<<r.tp<<std::setw(11)<<r.tpd<<std::setw(11)<<r.speed<<std::setw(11);
-        if(r.method=="CUDA"||r.method=="Sequential")std::cout<<std::setw(11)<<"N/A";else std::cout<<std::setw(11)<<r.eff;
-        std::cout<<std::setw(13);if(r.method=="CUDA")std::cout<<r.pipeline;else std::cout<<"N/A";
+            <<std::setw(13)<<r.tp<<std::setw(11)<<r.tpd
+            <<std::setprecision(3)<<std::setw(11)<<r.speed<<std::setw(11);
+        if(r.method=="CUDA"||r.method=="Sequential")std::cout<<std::setw(11)<<"N/A";
+        else std::cout<<std::fixed<<std::setprecision(2)<<std::setw(10)<<(r.eff*100.0)<<"%";
+        std::cout<<std::fixed<<std::setprecision(4)<<std::setw(13);
+        if(r.method=="CUDA")std::cout<<r.pipeline;else std::cout<<"N/A";
         std::cout<<std::scientific<<std::setprecision(3)<<std::setw(15)<<r.maxr<<std::setw(15)<<r.rel<<"  "<<r.status<<"\n";
         out<<r.n<<","<<r.n<<"x"<<r.n<<","<<r.n<<"x"<<(2*r.n)<<","<<r.method<<","<<r.units<<","
             <<(r.count==0?"":std::to_string(r.count))<<","<<r.ts<<","<<r.tsd<<","<<r.tp<<","<<r.tpd<<","<<r.speed<<",";
