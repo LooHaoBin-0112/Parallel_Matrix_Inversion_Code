@@ -224,9 +224,6 @@ int runProgram(const fs::path& executable, const string& arguments) {
         return 1;
     }
 
-    cout << "\nStarting: " << executable.filename().string() << "\n";
-    cout.flush();
-
     const string command = "\"" + executable.string() + "\" " + arguments;
     const int result = system(command.c_str());
     if (result != 0) {
@@ -249,7 +246,6 @@ int runMPI(const fs::path& executable, const fs::path& solutionDirectory, const 
     if (fs::exists(csvFile)) fs::remove(csvFile);
 
     for (int processCount : PROCESS_COUNTS) {
-        cout << "\nStarting MPI with " << processCount << " processes...\n";
         const string command = "mpiexec -n " + to_string(processCount) +
             " \"" + executable.string() + "\" " + arguments;
         const int result = system(command.c_str());

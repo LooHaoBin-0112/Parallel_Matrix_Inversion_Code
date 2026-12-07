@@ -135,8 +135,7 @@ int main(int argc, char* argv[]) {
         }
     cout << string(55, '=') << '\n';
     cout << "OpenMP Matrix Inversion\n";
-    cout << "Random Seed: " << settings.randomSeed << "\n";
-    cout << string(55, '=') << "\n\n";
+    cout << string(55, '=') << '\n';
 
     //Disable dynamic adjustment for consistent thread counts.
     omp_set_dynamic(0);
@@ -177,6 +176,7 @@ int main(int argc, char* argv[]) {
             }, columnWidths);
             if (status != "PASS") overallSuccess = false;
         }
+        printBenchmarkSectionEnd();
         return overallSuccess ? 0 : 1;
     }
 
@@ -281,6 +281,7 @@ int main(int argc, char* argv[]) {
                 maxResidual.str(), relativeResidual.str(), status
             }, columnWidths);
         }
+        printBenchmarkSectionEnd();
     }
 
     //Final Summary

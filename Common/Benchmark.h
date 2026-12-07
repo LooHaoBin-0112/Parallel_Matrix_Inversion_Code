@@ -226,6 +226,12 @@ inline void printBenchmarkSectionTitle(size_t matrixSize) {
 }
 
 
+//Display a separator after a completed benchmark table.
+inline void printBenchmarkSectionEnd() {
+    std::cout << std::string(80, '=') << '\n';
+}
+
+
 //Display a benchmark table header and separator.
 inline void printBenchmarkTableHeader(
     const std::vector<std::string>& headers,

@@ -440,9 +440,6 @@ int main(int argc, char* argv[]){
         printLine(string(55, '='));
         printLine("MPI Matrix Inversion");
         printLine(string(55, '='));
-
-        cout << "MPI Processes: " << processCount << "\n";
-        cout << "Random Seed: " << settings.randomSeed << "\n\n";
         cout.flush();
     }
 
@@ -511,6 +508,7 @@ int main(int argc, char* argv[]){
                 to_string(processCount), meanTime.str(), standardDeviation.str(),
                 maxResidual.str(), relativeResidual.str(), status
             }, columnWidths);
+            printBenchmarkSectionEnd();
             testPassed = status == "PASS" ? 1 : 0;
         }
         MPI_Bcast(&testPassed, 1, MPI_INT, 0, MPI_COMM_WORLD);
@@ -713,6 +711,7 @@ int main(int argc, char* argv[]){
                 to_string(processCount), meanTime.str(), standardDeviation.str(),
                 maxResidual.str(), relativeResidual.str(), status
             }, columnWidths);
+            printBenchmarkSectionEnd();
             cout.flush();
 
             completedMatrixCount++;
