@@ -679,13 +679,15 @@ if (allRunsSuccessful && referenceSuccess) {
                 benchmark.standardDeviation,
                 status,
                 verification.maxAbsoluteError,
-                verification.relativeResidual
+                verification.relativeResidual,
+                verification.maxReferenceError
             );
 
             ostringstream meanTime;
             ostringstream standardDeviation;
             ostringstream maxResidual;
             ostringstream relativeResidual;
+            ostringstream maxReferenceError;
 
             meanTime << fixed << setprecision(4) << benchmark.mean;
             standardDeviation << fixed << setprecision(4)
@@ -694,6 +696,8 @@ if (allRunsSuccessful && referenceSuccess) {
                         << verification.maxAbsoluteError;
             relativeResidual << scientific << setprecision(2)
                              << verification.relativeResidual;
+            maxReferenceError << scientific << setprecision(2)
+                              << verification.maxReferenceError;
 
             printBenchmarkRunTable(
                 { { "Time (ms)", runTimes } },
@@ -703,6 +707,7 @@ if (allRunsSuccessful && referenceSuccess) {
                     { "Std Dev (ms)", standardDeviation.str() },
                     { "Max Abs Res", maxResidual.str() },
                     { "Rel Res", relativeResidual.str() },
+                    { "Max Reference Error", maxReferenceError.str() },
                     { "Verification", status }
                 }
             );
