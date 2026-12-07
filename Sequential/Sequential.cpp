@@ -129,6 +129,7 @@ int main(int argc, char* argv[]) {
         }
     cout << string(55, '=') << '\n';
     cout << "Sequential Matrix Inversion\n";
+    cout << "Random Seed: " << settings.randomSeed << "\n";
     cout << string(55, '=') << "\n\n";
 
     filesystem::create_directories("Results");

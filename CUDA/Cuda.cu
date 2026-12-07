@@ -669,6 +669,7 @@ int main(int argc, char* argv[]) {
             << deviceProperties.totalGlobalMem / (1024 * 1024)
             << " MB\n";
 
+        cout << "Random Seed: " << settings.randomSeed << "\n";
         cout << "Matrix Sizes: ";
 
         for (size_t size : settings.matrixSizes) {
