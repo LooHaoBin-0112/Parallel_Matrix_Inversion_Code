@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <sstream>
 #include <filesystem>
 #include <iomanip>
 #include <algorithm>

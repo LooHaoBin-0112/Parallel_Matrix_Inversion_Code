@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <sstream>
 #include <random>
 #include <iomanip>
 #include <fstream>
@@ -620,9 +621,9 @@ void appendCudaSummary(
 //Performs warm-up, formal measurements and verification.
 int main() {
     try {
-        cout << "====================================================\n";
-        cout << "       CUDA MATRIX INVERSION BENCHMARK\n";
-        cout << "====================================================\n";
+        cout << string(55, '=') << '\n';
+        cout << "CUDA Matrix Inversion\n";
+        cout << string(55, '=') << "\n";
 
         //Detect available CUDA devices.
         int deviceCount = 0;
@@ -680,12 +681,9 @@ int main() {
         //Matrix Size Benchmark Loop
         //Each matrix size uses the same random seed.
         for (size_t matrixSize : MATRIX_SIZES) {
-            cout << "\n====================================================\n";
-
-            cout << "Matrix Size: " << matrixSize
-                << " x " << matrixSize << "\n";
-
-            cout << "====================================================\n";
+            cout << '\n';
+            printAlignedResult("Matrix Size",
+                to_string(matrixSize) + " x " + to_string(matrixSize));
 
             //Generate the shared benchmark input matrix.
             Matrix original = generateMatrix(matrixSize, RANDOM_SEED);
@@ -746,12 +744,16 @@ int main() {
 
                 finalInverse = runResult.inverse;
 
-                cout << fixed << setprecision(4)
-                    << "  Device Execution Pipeline: "
-                    << runResult.kernelTime << " ms\n";
+                ostringstream kernelTime;
+                ostringstream endToEndTime;
 
-                cout << "  End-to-End Time: "
-                    << runResult.endToEndTime << " ms\n";
+                kernelTime << fixed << setprecision(4)
+                           << runResult.kernelTime << " ms";
+                endToEndTime << fixed << setprecision(4)
+                             << runResult.endToEndTime << " ms";
+
+                printAlignedResult("Device Execution Pipeline", kernelTime.str());
+                printAlignedResult("End-to-End Time", endToEndTime.str());
             }
 
             if (!inversionSuccess) {
@@ -774,15 +776,17 @@ int main() {
 
             cout << "Verification completed.\n";
 
-            cout << "Verification Status: "
-                << verificationStatus << "\n";
+            ostringstream maxResidual;
+            ostringstream relativeResidual;
 
-            cout << scientific << setprecision(6)
-                << "Maximum Residual: "
-                << verification.maxAbsoluteError << "\n";
+            maxResidual << fixed << setprecision(4)
+                        << verification.maxAbsoluteError;
+            relativeResidual << fixed << setprecision(4)
+                             << verification.relativeResidual;
 
-            cout << "Normalized Residual: "
-                << verification.relativeResidual << "\n";
+            printAlignedResult("Verification", verificationStatus);
+            printAlignedResult("Maximum Absolute Residual", maxResidual.str());
+            printAlignedResult("Relative Residual", relativeResidual.str());
 
             //Benchmark Statistics
             //Calculate mean and sample standard deviation.
@@ -820,49 +824,42 @@ int main() {
 
             //Benchmark Summary
             //Display performance and correctness information.
-            cout << "\n--------------- CUDA SUMMARY ----------------\n";
+            cout << '\n';
+            ostringstream meanKernelTime;
+            ostringstream meanEndToEndTime;
+            ostringstream endToEndDeviation;
 
-            cout << fixed << setprecision(6);
+            meanKernelTime << fixed << setprecision(4)
+                           << kernelStatistics.mean << " ms";
+            meanEndToEndTime << fixed << setprecision(4)
+                             << endToEndStatistics.mean << " ms";
+            endToEndDeviation << fixed << setprecision(4)
+                              << endToEndStatistics.standardDeviation << " ms";
 
-            cout << "Matrix Size: "
-                << matrixSize << " x " << matrixSize << "\n";
-
-            cout << "Implementation: CUDA\n";
-
-            cout << "Threads Per Block: "
-                << THREADS_PER_BLOCK << "\n";
-
-            cout << "Mean Device Execution Pipeline: "
-                << kernelStatistics.mean << " ms\n";
-
-            cout << "Mean End-to-End Time: "
-                << endToEndStatistics.mean << " ms\n";
-
-            cout << "End-to-End Standard Deviation: "
-                << endToEndStatistics.standardDeviation
-                << " ms\n";
-
-            cout << "Verification: "
-                << verificationStatus << "\n";
-
-            cout << "----------------------------------------------\n";
+            printAlignedResult("Matrix Size",
+                to_string(matrixSize) + " x " + to_string(matrixSize));
+            printAlignedResult("Implementation", "CUDA");
+            printAlignedResult("Threads Per Block", to_string(THREADS_PER_BLOCK));
+            printAlignedResult("Mean Device Execution Pipeline", meanKernelTime.str());
+            printAlignedResult("Mean End-to-End Time", meanEndToEndTime.str());
+            printAlignedResult("End-to-End Standard Deviation", endToEndDeviation.str());
+            printAlignedResult("Verification", verificationStatus);
 
             cout << "Moving to next matrix size...\n";
         }
 
         //Final Benchmark Result
-        cout << "\n====================================================\n";
+        cout << "\n" << string(55, '=') << '\n';
 
         if (overallSuccess) {
-            cout << "CUDA BENCHMARK COMPLETED SUCCESSFULLY\n";
+            cout << "CUDA Benchmark Completed Successfully\n";
         }
         else {
-            cout << "CUDA BENCHMARK COMPLETED WITH ERRORS\n";
+            cout << "CUDA Benchmark Completed With Errors\n";
         }
 
-        cout << "Results saved to: " << CSV_FILE << "\n";
-
-        cout << "====================================================\n";
+        printAlignedResult("Results saved to", CSV_FILE);
+        cout << string(55, '=') << '\n';
 
         return overallSuccess ? 0 : 1;
     }
