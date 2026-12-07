@@ -201,7 +201,8 @@ inline void appendCsvSummary(
         << standardDeviation << ","
         << verificationStatus << ","
         << maxAbsoluteError << ","
-        << relativeResidual << "\n";
+        << relativeResidual << ","
+        << maxReferenceError << "\n";
 
     if (!outputFile) {
         throw std::runtime_error(
