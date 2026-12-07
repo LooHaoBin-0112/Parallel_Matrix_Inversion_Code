@@ -164,6 +164,8 @@ inline int generateAndDisplay(const std::filesystem::path& projectDirectory) {
 
     auto addRecords = [&](const std::vector<Record>& records, bool gpu) {
         for (const auto& record : records) {
+            // Never calculate or display performance ratios for an invalid result.
+            if (record.status != "PASS") continue;
             const auto baseline = baselines.find(record.matrixSize);
             if (baseline == baselines.end()) continue;
 

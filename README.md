@@ -189,7 +189,7 @@ standalone redistributable binary.
 
 After selecting Controller menu option 5 (Run All), the controller reads the
 Sequential, OpenMP, MPI and CUDA CSV summary records and generates
-\`Results/performance_summary.csv\`. The same report can be regenerated with
+`Results/performance_summary.csv`. The same report can be regenerated with
 menu option 9 without rerunning the benchmark.
 
 The summary contains the original and augmented matrix dimensions, the
