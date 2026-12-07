@@ -115,6 +115,8 @@ int runScheduleComparison(size_t matrixSize, int threadCount) {
         << "Relative Residual,Verification\n";
 
     const Matrix original = generateMatrix(matrixSize, 2026);
+    Matrix reference(matrixSize, matrixSize);
+    const bool referenceSuccess = invertMatrixReference(original, reference);
     const vector<pair<string, omp_sched_t>> schedules = {
         {"static", omp_sched_static}, {"dynamic", omp_sched_dynamic},
         {"guided", omp_sched_guided}, {"auto", omp_sched_auto}
@@ -151,7 +153,7 @@ int runScheduleComparison(size_t matrixSize, int threadCount) {
             times.push_back(elapsed);
         }
         VerificationResult verification{false, 0.0, 0.0, 0.0};
-        if (successful) verification = verifySequentialInverse(original, inverse);
+        if (successful && referenceSuccess) verification = verifyInverse(original, inverse, reference);
         const string status = successful && verification.passed ? "PASS" : "FAIL";
         if (status != "PASS") overallSuccess = false;
         const BenchmarkResult stats = calculateStatistics(times);
@@ -205,6 +207,8 @@ int main(int argc, char* argv[]) {
 
     if (settings.testingOnly) {
         const Matrix original = generateMatrix(2, settings.randomSeed);
+        Matrix reference(2, 2);
+        const bool referenceSuccess = invertMatrixReference(original, reference);
         bool overallSuccess = true;
         printBenchmarkSectionTitle(2);
 
@@ -224,7 +228,7 @@ int main(int argc, char* argv[]) {
             };
             const BenchmarkResult benchmark = runBenchmark(inversionTask);
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
-            if (allRunsSuccessful) verification = verifySequentialInverse(original, inverse);
+            if (allRunsSuccessful && referenceSuccess) verification = verifyInverse(original, inverse, reference);
             if (threadCount == THREAD_COUNTS.front() && verification.passed) {
                 printMatrixFull(inverse, "Inverse Matrix (OpenMP)");
             }
@@ -260,6 +264,8 @@ int main(int argc, char* argv[]) {
             matrixSize,
             settings.randomSeed
         );
+        Matrix reference(matrixSize, matrixSize);
+        const bool referenceSuccess = invertMatrixReference(original, reference);
         printMatrixPreview(original);
 
         //Thread Count Benchmark Loop
@@ -285,10 +291,7 @@ int main(int argc, char* argv[]) {
             VerificationResult verification{ false, 0.0, 0.0, 0.0 };
 
             if (allRunsSuccessful) {
-                verification = verifySequentialInverse(
-                    original,
-                    inverse
-                );
+                verification = verifyInverse(original, inverse, reference);
             }
 
             const string status = verification.passed ? "PASS" : "FAIL";
@@ -304,7 +307,8 @@ int main(int argc, char* argv[]) {
                     benchmark.runTimes[run],
                     status,
                     verification.maxAbsoluteError,
-                    verification.relativeResidual
+                    verification.relativeResidual,
+                    verification.maxReferenceError
                 );
             }
 
